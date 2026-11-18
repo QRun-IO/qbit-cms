@@ -101,6 +101,41 @@ class CmsPostgresInstallTest
             assertThat(resultSet.getString(1)).isEqualTo("public.cms_page_id_seq");
             assertThat(resultSet.getInt(2)).isEqualTo(3);
          }
+
+         ////////////////////////////////////////////////////////////////////
+         // the content features: column types, and the links between two //
+         // features (versions and albums of projects)                    //
+         ////////////////////////////////////////////////////////////////////
+         assertThat(columns(statement, "cms_media")).contains(
+            "id bigint NO", "name character varying(200) NO", "media_type_id bigint NO", "public_url character varying(500) YES", "file_size bigint YES",
+            "is_active boolean NO", "site_id bigint NO");
+         assertThat(columns(statement, "cms_media_type")).contains("thumbnail_format character varying(10) NO", "max_file_size_mb integer YES", "strip_metadata boolean NO");
+         assertThat(columns(statement, "cms_blog_post")).contains(
+            "title character varying(100) YES", "content text NO", "excerpt text YES", "is_published boolean YES", "is_featured boolean NO", "view_count bigint YES");
+         assertThat(columns(statement, "cms_photo_album")).contains("location_latitude double precision YES", "album_date timestamp without time zone YES");
+         assertThat(columns(statement, "cms_project_update")).contains("update_date timestamp without time zone NO", "content text NO");
+         try(ResultSet resultSet = statement.executeQuery("SELECT table_name || ':' || COUNT(*) FROM information_schema.table_constraints "
+            + "WHERE constraint_type = 'FOREIGN KEY' AND table_name IN ('cms_blog_post', 'cms_blog_post_version', 'cms_photo_album', 'cms_media') "
+            + "GROUP BY table_name ORDER BY table_name"))
+         {
+            List<String> foreignKeys = new ArrayList<>();
+            while(resultSet.next())
+            {
+               foreignKeys.add(resultSet.getString(1));
+            }
+            assertThat(foreignKeys).containsExactly("cms_blog_post:3", "cms_blog_post_version:3", "cms_media:2", "cms_photo_album:5");
+         }
+         try(ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_type = 'CHECK' "
+            + "AND constraint_name LIKE 'ck_cms_%'"))
+         {
+            assertThat(resultSet.next()).isTrue();
+            assertThat(resultSet.getInt(1)).isEqualTo(11);
+         }
+         try(ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM cms_media_type"))
+         {
+            assertThat(resultSet.next()).isTrue();
+            assertThat(resultSet.getInt(1)).isEqualTo(5);
+         }
       }
 
       CmsTestSupport.session(qInstance, CmsSecurity.permissionsFor(config, Set.of(CmsRole.ADMIN)));

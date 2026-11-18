@@ -19,6 +19,7 @@ package com.kingsrook.qbits.cms;
 
 import java.sql.Connection;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -137,15 +138,28 @@ class CmsInstallTest
 
 
    /*******************************************************************************
-    ** Running the changelog again changes nothing (the guard runs every time
-    ** and passes for tables this changelog created).
+    ** Running the changelog again changes nothing, the migration history
+    ** included: a host whose migrations must be repeatable can include it. An
+    ** install recorded by the earlier version, whose guard ran on every
+    ** migration, migrates on without complaint.
     *******************************************************************************/
    @Test
    void testRerunIsNoop() throws Exception
    {
       RDBMSBackendMetaData backend = CmsTestSupport.h2Backend();
       CmsTestSupport.migrate(backend, Map.of());
+      List<String> history = history(backend);
       CmsTestSupport.migrate(backend, Map.of());
+      assertThat(history(backend)).as("the migration history after a second run").isEqualTo(history);
+      assertThat(history).hasSizeGreaterThan(40).anyMatch(row -> row.startsWith("1.0.0-guard-existing-tables|"));
+
+      try(Connection connection = ConnectionManager.getConnection(backend); Statement statement = connection.createStatement())
+      {
+         statement.execute("UPDATE DATABASECHANGELOG SET MD5SUM = '9:00000000000000000000000000000000', EXECTYPE = 'RERAN' WHERE ID = '1.0.0-guard-existing-tables'");
+      }
+      List<String> earlier = history(backend);
+      CmsTestSupport.migrate(backend, Map.of());
+      assertThat(history(backend)).as("the history of an install the earlier version recorded").isEqualTo(earlier);
 
       QInstance     qInstance = CmsTestSupport.blankInstance(backend);
       CmsQBitConfig config    = new CmsQBitConfig().withBackendName(CmsTestSupport.BACKEND);
@@ -225,6 +239,25 @@ class CmsInstallTest
       CmsQBitConfig partial = new CmsQBitConfig().withBackendName(CmsTestSupport.BACKEND).withStartupMode(CmsStartupMode.DEGRADED);
       new CmsQBitProducer().withQBitConfig(partial).produce(CmsTestSupport.blankInstance(backend));
       assertThat(partial.getRuntime().getSchemaProblems()).anyMatch(p -> p.contains("1.0.0-create-page") && p.contains("CORE"));
+   }
+
+
+
+   /*******************************************************************************
+    ** The migration history: one line per recorded changeset, in the order run.
+    *******************************************************************************/
+   private static List<String> history(RDBMSBackendMetaData backend) throws Exception
+   {
+      List<String> rows = new ArrayList<>();
+      try(Connection connection = ConnectionManager.getConnection(backend); Statement statement = connection.createStatement();
+         var resultSet = statement.executeQuery("SELECT ID, ORDEREXECUTED, DATEEXECUTED, MD5SUM, EXECTYPE FROM DATABASECHANGELOG ORDER BY ORDEREXECUTED, ID"))
+      {
+         while(resultSet.next())
+         {
+            rows.add(resultSet.getString(1) + "|" + resultSet.getString(2) + "|" + resultSet.getString(3) + "|" + resultSet.getString(4) + "|" + resultSet.getString(5));
+         }
+      }
+      return (rows);
    }
 
 

@@ -47,7 +47,7 @@ class CmsQBitProducerTest
 
 
    /*******************************************************************************
-    ** The CORE feature: eleven standard tables named per the owner rule, a
+    ** The CORE feature alone: eleven standard tables named per the owner rule, a
     ** possible-value source each, child lists, apps with homes, and a valid
     ** instance.
     *******************************************************************************/
@@ -55,7 +55,7 @@ class CmsQBitProducerTest
    void testProduceCore() throws Exception
    {
       QInstance     qInstance = CmsTestSupport.blankInstance(CmsTestSupport.h2Backend());
-      CmsQBitConfig config    = config();
+      CmsQBitConfig config    = config().withFeatures(EnumSet.of(CmsFeature.CORE));
       CmsQBitProducer producer = new CmsQBitProducer().withQBitConfig(config);
       assertThat(producer.isEnabled()).isTrue();
       assertThat(producer.getQBitConfig()).isSameAs(config);
@@ -128,7 +128,7 @@ class CmsQBitProducerTest
       assertThatThrownBy(() -> produce(qInstance, config().withNamePrefix("9x"))).hasMessageContaining("namePrefix");
       assertThatThrownBy(() -> produce(qInstance, config().withPermissionBaseName(""))).hasMessageContaining("permissionBaseName");
       assertThatThrownBy(() -> produce(qInstance, config().withParentAppName("content"))).hasMessageContaining("parentAppName content");
-      assertThatThrownBy(() -> produce(qInstance, config().withFeatures(EnumSet.of(CmsFeature.CORE, CmsFeature.MEDIA)))).hasMessageContaining("MEDIA is not available");
+      assertThatThrownBy(() -> produce(qInstance, config().withFeatures(EnumSet.of(CmsFeature.CORE, CmsFeature.PUBLISHING)))).hasMessageContaining("PUBLISHING is not available");
       assertThatThrownBy(() -> produce(qInstance, config().withFeatures(Set.of()))).hasMessageContaining("must include CORE");
       assertThatThrownBy(() -> produce(qInstance, config().withRoleMapping(null))).hasMessageContaining("roleMapping");
       assertThatThrownBy(() -> produce(qInstance, config().withStartupMode(null))).hasMessageContaining("startupMode");

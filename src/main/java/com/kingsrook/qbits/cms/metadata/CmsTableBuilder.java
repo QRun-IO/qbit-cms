@@ -27,6 +27,7 @@ import com.kingsrook.qbits.cms.CmsQBitConfig;
 import com.kingsrook.qbits.cms.CmsTables;
 import com.kingsrook.qbits.cms.core.model.CmsRedirectMatchType;
 import com.kingsrook.qbits.cms.security.CmsOpenReadsPermissionChecker;
+import com.kingsrook.qqq.backend.core.actions.customizers.TableCustomizers;
 import com.kingsrook.qqq.backend.core.actions.dashboard.widgets.ChildRecordListRenderer;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.instances.QInstanceEnricher;
@@ -36,8 +37,11 @@ import com.kingsrook.qqq.backend.core.model.metadata.audits.AuditLevel;
 import com.kingsrook.qqq.backend.core.model.metadata.audits.QAuditRules;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.dashboard.QWidgetMetaData;
+import com.kingsrook.qqq.backend.core.model.metadata.fields.AdornmentType;
+import com.kingsrook.qqq.backend.core.model.metadata.fields.FieldAdornment;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
+import com.kingsrook.qqq.backend.core.model.metadata.help.QHelpContent;
 import com.kingsrook.qqq.backend.core.model.metadata.joins.JoinOn;
 import com.kingsrook.qqq.backend.core.model.metadata.joins.JoinType;
 import com.kingsrook.qqq.backend.core.model.metadata.joins.QJoinMetaData;
@@ -57,7 +61,7 @@ import com.kingsrook.qqq.backend.module.rdbms.model.metadata.RDBMSTableBackendDe
 /*******************************************************************************
  ** Builds the CMS tables of a config: one standard QQQ table per definition
  ** (fields from the entity, prefixed names, snake_case columns), a
- ** possible-value source per table, joins and child-record lists for child
+ ** possible-value source per table and per value list, joins and child-record lists for child
  ** tables, associations, permission rules and field audit.
  **
  ** Every table is a normal, visible QQQ table (owner rule): reference tables
@@ -115,6 +119,14 @@ public class CmsTableBuilder
          tables.put(config.applyPrefix(definition.logicalName()), buildTable(definition, logicals, audit));
          pvs.add(QPossibleValueSource.newForTable(config.applyPrefix(definition.logicalName())));
       }
+      for(String valueList : CmsTables.valueListNames())
+      {
+         String name = config.applyPrefix(valueList);
+         if(tables.values().stream().anyMatch(t -> t.getFields().values().stream().anyMatch(f -> name.equals(f.getPossibleValueSourceName()))))
+         {
+            pvs.add(QPossibleValueSource.newForEnum(name, CmsTables.valueList(valueList).orElseThrow()));
+         }
+      }
       if(logicals.contains(CmsTables.REDIRECT))
       {
          pvs.add(QPossibleValueSource.newForEnum(config.applyPrefix(CmsRedirectMatchType.NAME), CmsRedirectMatchType.values()));
@@ -154,10 +166,12 @@ public class CmsTableBuilder
          .withRecordLabelFields(definition.recordLabelFields())
          .withPermissionRules(permissionRules());
 
+      boolean valueLists = false;
       for(QFieldMetaData field : table.getFields().values())
       {
          String pvsName = field.getPossibleValueSourceName();
-         if(pvsName != null && logicals.contains(pvsName))
+         valueLists |= pvsName != null && CmsTables.valueList(pvsName).isPresent();
+         if(pvsName != null && (logicals.contains(pvsName) || CmsTables.valueList(pvsName).isPresent()))
          {
             field.setPossibleValueSourceName(config.applyPrefix(pvsName));
          }
@@ -177,6 +191,19 @@ public class CmsTableBuilder
       {
          table.getField("matchType").setPossibleValueSourceName(config.applyPrefix(CmsRedirectMatchType.NAME));
       }
+      if(valueLists)
+      {
+         table.withCustomizer(TableCustomizers.PRE_INSERT_RECORD.getRole(), new QCodeReference(CmsValueListCheck.class));
+         table.withCustomizer(TableCustomizers.PRE_UPDATE_RECORD.getRole(), new QCodeReference(CmsValueListCheck.class));
+      }
+      for(CmsTableDefinition.Preview preview : definition.previews())
+      {
+         table.getField(preview.field()).withFieldAdornment(previewAdornment(preview));
+      }
+      for(Map.Entry<String, String> help : definition.helpTexts().entrySet())
+      {
+         table.getField(help.getKey()).withHelpContent(new QHelpContent().withContentAsText(help.getValue()));
+      }
       QInstanceEnricher.setInferredFieldBackendNames(table);
 
       for(List<String> uniqueKey : definition.uniqueKeys())
@@ -194,6 +221,42 @@ public class CmsTableBuilder
          table.withAuditRules(new QAuditRules().withAuditLevel(AuditLevel.FIELD));
       }
       return (table);
+   }
+
+
+
+   /*******************************************************************************
+    ** The file preview of a field: one image by its address, or a stored file
+    ** with a thumbnail and its file facts.
+    *******************************************************************************/
+   static FieldAdornment previewAdornment(CmsTableDefinition.Preview preview)
+   {
+      FieldAdornment adornment = AdornmentType.FilePreviewValues.newFieldAdornment();
+      if(preview.thumbnailUrlField() == null)
+      {
+         adornment.withValue(AdornmentType.FilePreviewValues.DEFAULT_MIME_TYPE, "image/*");
+      }
+      else
+      {
+         adornment.withValue(AdornmentType.FilePreviewValues.THUMBNAIL_URL_FIELD, preview.thumbnailUrlField())
+            .withValue(AdornmentType.FilePreviewValues.MIME_TYPE_FIELD, "mimeType")
+            .withValue(AdornmentType.FilePreviewValues.WIDTH_FIELD, "width")
+            .withValue(AdornmentType.FilePreviewValues.HEIGHT_FIELD, "height")
+            .withValue(AdornmentType.FilePreviewValues.SIZE_BYTES_FIELD, "fileSize");
+      }
+      if(preview.fileNameField() != null)
+      {
+         adornment.withValue(AdornmentType.FilePreviewValues.FILE_NAME_FIELD, preview.fileNameField());
+      }
+      if(preview.altTextField() != null)
+      {
+         adornment.withValue(AdornmentType.FilePreviewValues.ALT_TEXT_FIELD, preview.altTextField());
+      }
+      if(preview.captionField() != null)
+      {
+         adornment.withValue(AdornmentType.FilePreviewValues.CAPTION_FIELD, preview.captionField());
+      }
+      return (adornment);
    }
 
 

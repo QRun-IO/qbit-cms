@@ -67,7 +67,11 @@ public final class CmsAreas
    private static final List<Area> AREAS = List.of(
       new Area("Sites", "Sites", "language", CmsFeature.CORE, List.of(CmsTables.SITE, CmsTables.REDIRECT), List.of(CmsTables.REDIRECT_TYPE)),
       new Area("Pages", "Pages", "description", CmsFeature.CORE, List.of(CmsTables.PAGE, CmsTables.SNIPPET), List.of(CmsTables.PAGE_TYPE, CmsTables.PAGE_SECTION_TYPE)),
-      new Area("Navigation", "Navigation", "menu", CmsFeature.CORE, List.of(CmsTables.MENU), List.of()));
+      new Area("Navigation", "Navigation", "menu", CmsFeature.CORE, List.of(CmsTables.MENU), List.of()),
+      new Area("Media", "Media", "perm_media", CmsFeature.MEDIA, List.of(CmsTables.MEDIA), List.of(CmsTables.MEDIA_TYPE)),
+      new Area("Blogs", "Blogs", "article", CmsFeature.BLOG, List.of(CmsTables.BLOG_POST, CmsTables.BLOG, CmsTables.AUTHOR), List.of(CmsTables.BLOG_TYPE)),
+      new Area("Projects", "Projects", "code", CmsFeature.PROJECTS, List.of(CmsTables.PROJECT, CmsTables.PROJECT_CATEGORY), List.of()),
+      new Area("Photos", "Photos", "photo_camera", CmsFeature.PHOTOS, List.of(CmsTables.PHOTO_ALBUM, CmsTables.PHOTO_ALBUM_FOLDER, CmsTables.PHOTO_TAG), List.of()));
 
 
 

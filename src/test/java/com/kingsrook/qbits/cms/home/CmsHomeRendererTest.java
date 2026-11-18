@@ -146,6 +146,9 @@ class CmsHomeRendererTest
       assertThat(CmsHomeRenderer.plural(2, "Page Type")).isEqualTo("2 page types");
       assertThat(CmsTableDefinition.pluralize("Category")).isEqualTo("Categories");
       assertThat(CmsTableDefinition.pluralize("Key")).isEqualTo("Keys");
+      assertThat(CmsTableDefinition.pluralize("Media")).isEqualTo("Media");
+      assertThat(CmsTableDefinition.pluralize("Blog Post Media")).isEqualTo("Blog Post Media");
+      assertThat(CmsHomeRenderer.plural(2, "Media")).isEqualTo("2 media");
       assertThat(CmsHtml.escape(null)).isEmpty();
       assertThat(CmsHtml.escape("<a href='x'>&\"")).isEqualTo("&lt;a href=&#39;x&#39;&gt;&amp;&quot;");
    }
