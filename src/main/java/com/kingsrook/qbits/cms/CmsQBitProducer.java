@@ -27,6 +27,7 @@ import com.kingsrook.qqq.backend.core.logging.QLogger;
 import com.kingsrook.qqq.backend.core.model.metadata.MetaDataProducerMultiOutput;
 import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.dashboard.QWidgetMetaData;
+import com.kingsrook.qqq.backend.core.model.metadata.help.bundles.HelpBundles;
 import com.kingsrook.qqq.backend.core.model.metadata.joins.QJoinMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.layout.QAppMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.possiblevalues.QPossibleValueSource;
@@ -65,6 +66,9 @@ public class CmsQBitProducer implements QBitMetaDataProducer<CmsQBitConfig>
    public static final String GROUP_ID    = "com.kingsrook.qbits";
    public static final String ARTIFACT_ID = "qbit-cms";
    public static final String VERSION     = "0.1.0";
+
+   /** The qbit's own help: every app, home, table, section, field, child list and value list, under the default names. */
+   public static final String HELP_BUNDLE = "help/qbit-cms.yaml";
 
    private CmsQBitConfig qBitConfig;
    private String        namespace;
@@ -188,6 +192,16 @@ public class CmsQBitProducer implements QBitMetaDataProducer<CmsQBitConfig>
          table.setSourceQBitName(qBitMetaData.getName());
       }
       output.addSelfToInstance(qInstance);
+
+      /////////////////////////////////////////////////////////////////////////
+      // the help is written for the default names; with them it is registered //
+      // (metadata only: a host without help tables is not affected, and a    //
+      // host with its own prefixes writes its own)                           //
+      /////////////////////////////////////////////////////////////////////////
+      if(CmsQBitConfig.DEFAULT_TABLE_NAME_PREFIX.equals(qBitConfig.getTableNamePrefix()) && CmsQBitConfig.DEFAULT_NAME_PREFIX.equals(qBitConfig.getNamePrefix()))
+      {
+         HelpBundles.register(qInstance, HELP_BUNDLE);
+      }
 
       if(StringUtils.hasContent(qBitConfig.getParentAppName()))
       {

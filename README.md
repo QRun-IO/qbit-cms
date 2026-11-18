@@ -5,7 +5,7 @@
 
 > QQQ QBit: a headless CMS (sites, pages, menus, blog, media, projects, photos and publishing) as standard QQQ tables.
 
-**Status:** design approved in [QRun-IO/qqq#1083](https://github.com/QRun-IO/qqq/pull/1083) (see [docs/DESIGN.md](docs/DESIGN.md)). The CORE feature is implemented; MEDIA, BLOG, PROJECTS, PHOTOS, PUBLISHING and STREAM are next. Nothing is published yet.
+**Status:** design approved in [QRun-IO/qqq#1083](https://github.com/QRun-IO/qqq/pull/1083) (see [docs/DESIGN.md](docs/DESIGN.md)). CORE, MEDIA, BLOG, PROJECTS and PHOTOS are implemented as tables with their admin screens. File upload, storage and renditions, the publishing processes, the content stream and the Site API are not built yet; PUBLISHING and STREAM are next.
 
 The CMS is extracted from the kof22 website, which runs it in production. Its data lives in ordinary QQQ tables in your own database, secured by QQQ permissions. It brings an admin app with one home per area, and a schema you run with your own Liquibase.
 
@@ -24,11 +24,11 @@ The CMS is extracted from the kof22 website, which runs it in production. Its da
    ```yaml
    databaseChangeLog:
      - property: { name: cms.tablePrefix, value: cms_ }      # must equal CmsQBitConfig.tableNamePrefix
-     - property: { name: cms.features, value: CORE }          # the features you install
+     - property: { name: cms.features, value: "CORE,MEDIA,BLOG" }   # the features you install (default: all)
      - include:  { file: qbit-cms/db/changelog/qbit-cms.changelog.yaml }
    ```
 
-   The changelog never touches a table it did not create. If a table with one of its names already exists, it halts with a message telling you to choose another prefix. It seeds only generic reference data (redirect, page and section types); set `cms.seedReferenceData` to `false` to skip that.
+   The changelog is safe to include in a migration that must be repeatable: a second run changes nothing, the migration history included. The changelog never touches a table it did not create. If a table with one of its names already exists, it halts with a message telling you to choose another prefix. It seeds only generic reference data (redirect, page, section, media and blog types); set `cms.seedReferenceData` to `false` to skip that.
 3. **Produce the qbit** after your backends (and the parent app, if any) are on the instance:
 
    ```java
@@ -65,9 +65,15 @@ A namespace (`withNamespace("siteTwo")`) fills in all three prefixes for a secon
 | Feature | Tables | Status |
 |---|---|---|
 | `CORE` | site, domain, redirect, redirect type, page, page type, page section, page section type, snippet, menu, menu item | available |
-| `MEDIA` | media, media type, storage SPI (`qbit-object-storage` for S3) | next |
-| `BLOG` | blog, blog type, post, tags, authors, post media, versions | next |
-| `PROJECTS`, `PHOTOS`, `PUBLISHING`, `STREAM`, `DATA_HEALTH_RULES` | see the design | planned |
+| `MEDIA` | media, media type | available: a media record points at a file by its address; upload, storage and renditions are not built yet |
+| `BLOG` (needs `MEDIA`) | blog, blog type, author, blog tag, blog post, blog post tag, blog post media, related version | available |
+| `PROJECTS` (needs `MEDIA`) | project category, project, project update | available |
+| `PHOTOS` (needs `MEDIA`) | album folder, photo album, photo, photo tag, photo tag link | available |
+| `PUBLISHING`, `STREAM`, `DATA_HEALTH_RULES` | see the design | planned |
+
+A feature that is off produces no tables, and its changesets are skipped until a later migration run names it in `cms.features`. Every content feature needs `CORE`, and blogs, projects and photos need `MEDIA`; a feature whose needs are not named installs nothing. What links two features (a related version of a project, a photo album of a project) keeps its column either way and gets its lookup, its list on the parent record and its foreign key only when both features are on.
+
+Fixed lists (rendition format, cache class, content channel, content format, version status, project status) are possible-value sources named with the table prefix, for example `cms_project_status`. A write with a value that is not on the list is refused with an error on the record, and the database has a check constraint on the same column.
 
 ## The admin
 
@@ -76,8 +82,18 @@ The qbit adds one app (`CMS`) with a home, and one sub-app per area, each with i
 - **Sites:** sites (domains are a list on each site) and redirects; Settings has redirect types.
 - **Pages:** pages (sections and child pages are lists on each page) and snippets; Settings has page types and page section types.
 - **Navigation:** menus (items are a list on each menu).
+- **Media:** the media library; Settings has media types (upload rules, renditions, required text, cache and storage settings).
+- **Blogs:** blog posts (tags, media and related versions are lists on each post), blogs (their tags are a list on each blog) and authors; Settings has blog types.
+- **Projects:** projects (updates, photo albums and related versions are lists on each project) and project categories.
+- **Photos:** photo albums (photos are a list on each album), album folders and photo tags.
+
+Fields that hold an image's or a file's address show it as a preview (QQQ's file preview).
 
 The nav shows only main tables and reference data; child tables are edited on their parents' records. Each home shows only real data read as the current user: counts, drafts, inactive rows and recently changed records, readable at any width in light and dark mode. The qbit never sets the instance's home app.
+
+## Help
+
+The qbit ships its own help for every app, home, table, section, field, child list and value list (`help/qbit-cms.yaml`). The producer registers it when you use the default names (`cms_`, `cms`); a host that has the QQQ help tables then shows it with nothing to write. With your own prefixes, write your own bundle from it. Bulk screens that QQQ generates per table are the host's, as for any table.
 
 ## Permissions
 
