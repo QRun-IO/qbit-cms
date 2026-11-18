@@ -2450,6 +2450,16 @@ databaseChangeLog:
             expectedResult: 1
             sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
       changes:
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}media_type ADD CONSTRAINT ck_${cms.tablePrefix}media_type_thumbnail_format CHECK (thumbnail_format IN ('JPEG', 'PNG', 'WEBP'))
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}media_type ADD CONSTRAINT ck_${cms.tablePrefix}media_type_gallery_format CHECK (gallery_format IN ('JPEG', 'PNG', 'WEBP'))
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}media_type ADD CONSTRAINT ck_${cms.tablePrefix}media_type_slideshow_format CHECK (slideshow_format IN ('JPEG', 'PNG', 'WEBP'))
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}media_type ADD CONSTRAINT ck_${cms.tablePrefix}media_type_cache_class CHECK (cache_class IN ('IMMUTABLE', 'MUTABLE'))
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}media_type ADD CONSTRAINT ck_${cms.tablePrefix}media_type_max_file_size_mb CHECK (max_file_size_mb IS NULL OR max_file_size_mb > 0)
         - addForeignKeyConstraint:
             baseTableName: ${cms.tablePrefix}media
             baseColumnNames: media_type_id
@@ -2584,6 +2594,12 @@ databaseChangeLog:
             columns:
               - column: { name: blog_post_id }
               - column: { name: channel }
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}blog_post_version ADD CONSTRAINT ck_${cms.tablePrefix}blog_post_version_channel CHECK (channel IN ('WEBSITE', 'LINKEDIN', 'MEDIUM', 'FACEBOOK', 'OTHER'))
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}blog_post_version ADD CONSTRAINT ck_${cms.tablePrefix}blog_post_version_content_format CHECK (content_format IN ('MARKDOWN', 'PLAIN_TEXT'))
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}blog_post_version ADD CONSTRAINT ck_${cms.tablePrefix}blog_post_version_status CHECK (status IN ('DRAFT', 'READY', 'PUBLISHED', 'ARCHIVED'))
 
   - changeSet:
       id: 1.0.0-constraints-projects
@@ -2632,6 +2648,12 @@ databaseChangeLog:
               - column: { name: category_id }
               - column: { name: is_published }
               - column: { name: sort_order }
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}project ADD CONSTRAINT ck_${cms.tablePrefix}project_project_status CHECK (project_status IN ('PLANNED', 'IN_PROGRESS', 'ACTIVE', 'ARCHIVED'))
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}project ADD CONSTRAINT ck_${cms.tablePrefix}project_image_focal_x CHECK (image_focal_x BETWEEN 0 AND 100)
+        - sql:
+            sql: ALTER TABLE ${cms.tablePrefix}project ADD CONSTRAINT ck_${cms.tablePrefix}project_image_focal_y CHECK (image_focal_y BETWEEN 0 AND 100)
         - addForeignKeyConstraint:
             baseTableName: ${cms.tablePrefix}project_update
             baseColumnNames: project_id

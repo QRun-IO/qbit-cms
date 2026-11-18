@@ -20,6 +20,7 @@ package com.kingsrook.qbits.cms;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Instant;
 import java.util.EnumSet;
@@ -30,6 +31,8 @@ import java.util.Set;
 import java.util.stream.Stream;
 import com.kingsrook.qbits.cms.security.CmsRole;
 import com.kingsrook.qbits.cms.security.CmsSecurity;
+import com.kingsrook.qbits.cms.metadata.CmsValueListCheck;
+import com.kingsrook.qqq.backend.core.actions.customizers.TableCustomizers;
 import com.kingsrook.qqq.backend.core.actions.dashboard.RenderWidgetAction;
 import com.kingsrook.qqq.backend.core.actions.tables.CountAction;
 import com.kingsrook.qqq.backend.core.actions.tables.DeleteAction;
@@ -148,6 +151,16 @@ class CmsContentFeaturesTest
       assertThat(image.getValues()).containsEntry(AdornmentType.FilePreviewValues.DEFAULT_MIME_TYPE, "image/*")
          .containsEntry(AdornmentType.FilePreviewValues.ALT_TEXT_FIELD, "title").doesNotContainKey(AdornmentType.FilePreviewValues.THUMBNAIL_URL_FIELD);
       assertThat(qInstance.getTable("cms_media_type").getField("allowedMimeTypes").getHelpContents()).hasSize(1);
+
+      //////////////////////////////////////////////////////////////////
+      // a table with a value-list field checks it on every write      //
+      //////////////////////////////////////////////////////////////////
+      for(String name : List.of("cms_media_type", "cms_blog_post_version", "cms_project"))
+      {
+         assertThat(qInstance.getTable(name).getCustomizer(TableCustomizers.PRE_INSERT_RECORD.getRole()).orElseThrow().getName()).isEqualTo(CmsValueListCheck.class.getName());
+         assertThat(qInstance.getTable(name).getCustomizer(TableCustomizers.PRE_UPDATE_RECORD.getRole()).orElseThrow().getName()).isEqualTo(CmsValueListCheck.class.getName());
+      }
+      assertThat(qInstance.getTable("cms_blog").getCustomizer(TableCustomizers.PRE_INSERT_RECORD.getRole())).isEmpty();
 
       assertThat(qInstance.getTable("cms_blog").getAssociations()).extracting("name").containsExactly("tags");
       assertThat(qInstance.getTable("cms_blog_post").getAssociations()).extracting("name").containsExactly("tags", "media");
@@ -291,6 +304,33 @@ class CmsContentFeaturesTest
       assertThat(project.getValueInteger("imageFocalX")).isEqualTo(50);
       assertThat(project.getValueBoolean("isPublished")).isFalse();
       assertThat(project.getAssociatedRecords().get("updates")).hasSize(1);
+
+      //////////////////////////////////////////////////////////////////
+      // a value-list field takes only the values of its list: an      //
+      // insert or an edit with another value is an error on the       //
+      // record, and the database refuses it too                       //
+      //////////////////////////////////////////////////////////////////
+      QRecord odd = new InsertAction().execute(new InsertInput("cms_project").withRecord(new QRecord().withValue("name", "Odd").withValue("shortName", "odd")
+         .withValue("slug", "odd").withValue("title", "Odd").withValue("siteId", siteId).withValue("categoryId", categoryId).withValue("projectStatus", "NO_SUCH_STATUS")))
+         .getRecords().get(0);
+      assertThat(odd.getErrors()).extracting(Object::toString).anyMatch(e -> e.contains("must be one of: ACTIVE, ARCHIVED, IN_PROGRESS, PLANNED"));
+      assertThat(count("cms_project")).isEqualTo(1);
+      QRecord oddEdit = new UpdateAction().execute(new UpdateInput("cms_project").withRecord(new QRecord().withValue("id", projectId).withValue("projectStatus", "NOPE")))
+         .getRecords().get(0);
+      assertThat(oddEdit.getErrors()).isNotEmpty();
+      assertThat(get("cms_project", projectId).getValueString("projectStatus")).isEqualTo("ACTIVE");
+      assertThat(new UpdateAction().execute(new UpdateInput("cms_project").withRecord(new QRecord().withValue("id", projectId).withValue("projectStatus", "ARCHIVED")))
+         .getRecords().get(0).getErrors()).isEmpty();
+      assertThat(new UpdateAction().execute(new UpdateInput("cms_project").withRecord(new QRecord().withValue("id", projectId).withValue("title", "The Harbour Project")))
+         .getRecords().get(0).getErrors()).isEmpty();
+      assertThat(get("cms_project", projectId).getValueString("projectStatus")).isEqualTo("ARCHIVED");
+      try(Connection connection = ConnectionManager.getConnection(backend); Statement statement = connection.createStatement())
+      {
+         assertThatThrownBy(() -> statement.execute("UPDATE cms_project SET project_status = 'NOPE'")).isInstanceOf(SQLException.class);
+         assertThatThrownBy(() -> statement.execute("UPDATE cms_project SET image_focal_x = 101")).isInstanceOf(SQLException.class);
+         assertThatThrownBy(() -> statement.execute("UPDATE cms_media_type SET thumbnail_format = 'GIF'")).isInstanceOf(SQLException.class);
+         assertThatThrownBy(() -> statement.execute("UPDATE cms_blog_post_version SET channel = 'FAX'")).isInstanceOf(SQLException.class);
+      }
 
       Integer folderId = insert("cms_photo_album_folder", new QRecord().withValue("siteId", siteId).withValue("name", "Travel").withValue("slug", "travel"));
       Integer albumId = insert("cms_photo_album", new QRecord().withValue("siteId", siteId).withValue("photoAlbumFolderId", folderId).withValue("projectId", projectId)

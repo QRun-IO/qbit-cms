@@ -125,6 +125,12 @@ class CmsPostgresInstallTest
             }
             assertThat(foreignKeys).containsExactly("cms_blog_post:3", "cms_blog_post_version:3", "cms_media:2", "cms_photo_album:5");
          }
+         try(ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM information_schema.table_constraints WHERE constraint_type = 'CHECK' "
+            + "AND constraint_name LIKE 'ck_cms_%'"))
+         {
+            assertThat(resultSet.next()).isTrue();
+            assertThat(resultSet.getInt(1)).isEqualTo(11);
+         }
          try(ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM cms_media_type"))
          {
             assertThat(resultSet.next()).isTrue();

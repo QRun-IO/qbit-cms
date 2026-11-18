@@ -27,6 +27,7 @@ import com.kingsrook.qbits.cms.CmsQBitConfig;
 import com.kingsrook.qbits.cms.CmsTables;
 import com.kingsrook.qbits.cms.core.model.CmsRedirectMatchType;
 import com.kingsrook.qbits.cms.security.CmsOpenReadsPermissionChecker;
+import com.kingsrook.qqq.backend.core.actions.customizers.TableCustomizers;
 import com.kingsrook.qqq.backend.core.actions.dashboard.widgets.ChildRecordListRenderer;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.instances.QInstanceEnricher;
@@ -165,9 +166,11 @@ public class CmsTableBuilder
          .withRecordLabelFields(definition.recordLabelFields())
          .withPermissionRules(permissionRules());
 
+      boolean valueLists = false;
       for(QFieldMetaData field : table.getFields().values())
       {
          String pvsName = field.getPossibleValueSourceName();
+         valueLists |= pvsName != null && CmsTables.valueList(pvsName).isPresent();
          if(pvsName != null && (logicals.contains(pvsName) || CmsTables.valueList(pvsName).isPresent()))
          {
             field.setPossibleValueSourceName(config.applyPrefix(pvsName));
@@ -187,6 +190,11 @@ public class CmsTableBuilder
       if(CmsTables.REDIRECT.equals(definition.logicalName()))
       {
          table.getField("matchType").setPossibleValueSourceName(config.applyPrefix(CmsRedirectMatchType.NAME));
+      }
+      if(valueLists)
+      {
+         table.withCustomizer(TableCustomizers.PRE_INSERT_RECORD.getRole(), new QCodeReference(CmsValueListCheck.class));
+         table.withCustomizer(TableCustomizers.PRE_UPDATE_RECORD.getRole(), new QCodeReference(CmsValueListCheck.class));
       }
       for(CmsTableDefinition.Preview preview : definition.previews())
       {
