@@ -1002,3 +1002,1968 @@ databaseChangeLog:
               - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
               - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }
 
+  # The content features: media, blogs, projects and photos (tables of a feature that is not in cms.features are
+  # skipped, and are created by a later run that names it). Every one of them needs CORE, and blogs, projects and photos
+  # need MEDIA, so a feature whose needs are not in cms.features installs nothing.
+
+  # Halt when a table with a content-feature name already exists (a name collision): choose another cms.tablePrefix.
+  # Runs once, before any of these tables is created.
+  - changeSet:
+      id: 1.0.0-guard-existing-content-tables
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: HALT
+        - onFailMessage: "A table named ${cms.tablePrefix}<name> exists but was not created by qbit-cms; set a different cms.tablePrefix"
+        - sqlCheck:
+            expectedResult: 0
+            sql: >-
+              SELECT COUNT(*) FROM (VALUES ('media_type'), ('media'), ('blog_type'), ('blog'), ('author'), ('blog_tag'), ('blog_post'), ('blog_post_tag_int'), ('blog_post_media'), ('blog_post_version'), ('project_category'), ('project'), ('project_update'), ('photo_album_folder'), ('photo_album'), ('photo'), ('photo_tag'), ('photo_tag_int')) AS v(n)
+              WHERE EXISTS (SELECT 1 FROM information_schema.tables t WHERE LOWER(t.table_name) = LOWER(CONCAT('${cms.tablePrefix}', v.n)))
+      changes:
+        - sql:
+            sql: SELECT 1
+
+  - changeSet:
+      id: 1.0.0-create-media_type
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}media_type
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}media_type", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: code
+                  type: VARCHAR(50)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(500)
+              - column:
+                  name: is_active
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: allowed_mime_types
+                  type: VARCHAR(1000)
+              - column:
+                  name: allowed_extensions
+                  type: VARCHAR(500)
+              - column:
+                  name: max_file_size_mb
+                  type: INT
+              - column:
+                  name: thumbnail_enabled
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: thumbnail_width
+                  type: INT
+              - column:
+                  name: thumbnail_format
+                  type: VARCHAR(10)
+                  constraints: { nullable: false }
+              - column:
+                  name: thumbnail_quality
+                  type: INT
+              - column:
+                  name: gallery_enabled
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: gallery_width
+                  type: INT
+              - column:
+                  name: gallery_format
+                  type: VARCHAR(10)
+                  constraints: { nullable: false }
+              - column:
+                  name: gallery_quality
+                  type: INT
+              - column:
+                  name: slideshow_enabled
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: slideshow_width
+                  type: INT
+              - column:
+                  name: slideshow_format
+                  type: VARCHAR(10)
+                  constraints: { nullable: false }
+              - column:
+                  name: slideshow_quality
+                  type: INT
+              - column:
+                  name: strip_metadata
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: require_alt_text
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: require_caption
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: default_credit
+                  type: VARCHAR(500)
+              - column:
+                  name: default_license
+                  type: VARCHAR(500)
+              - column:
+                  name: cache_class
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: storage_prefix
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}media_type
+            columnNames: code
+            constraintName: uq_${cms.tablePrefix}media_type_code
+
+  - changeSet:
+      id: 1.0.0-create-media
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}media
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}media", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(200)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+              - column:
+                  name: description
+                  type: VARCHAR(500)
+              - column:
+                  name: alt_text
+                  type: VARCHAR(1000)
+              - column:
+                  name: caption
+                  type: VARCHAR(2000)
+              - column:
+                  name: credit
+                  type: VARCHAR(500)
+              - column:
+                  name: license
+                  type: VARCHAR(500)
+              - column:
+                  name: media_type_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: file_name
+                  type: VARCHAR(255)
+              - column:
+                  name: file_extension
+                  type: VARCHAR(20)
+              - column:
+                  name: mime_type
+                  type: VARCHAR(100)
+              - column:
+                  name: file_size
+                  type: BIGINT
+              - column:
+                  name: width
+                  type: INT
+              - column:
+                  name: height
+                  type: INT
+              - column:
+                  name: duration
+                  type: INT
+              - column:
+                  name: checksum
+                  type: VARCHAR(64)
+              - column:
+                  name: is_active
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: public_url
+                  type: VARCHAR(500)
+              - column:
+                  name: storage_key
+                  type: VARCHAR(500)
+              - column:
+                  name: thumbnail_url
+                  type: VARCHAR(500)
+              - column:
+                  name: gallery_url
+                  type: VARCHAR(500)
+              - column:
+                  name: slideshow_url
+                  type: VARCHAR(500)
+              - column:
+                  name: site_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+
+  - changeSet:
+      id: 1.0.0-create-blog_type
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}blog_type
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}blog_type", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: code
+                  type: VARCHAR(50)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: is_active
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_type
+            columnNames: name
+            constraintName: uq_${cms.tablePrefix}blog_type_name
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_type
+            columnNames: code
+            constraintName: uq_${cms.tablePrefix}blog_type_code
+
+  - changeSet:
+      id: 1.0.0-create-blog
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}blog
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}blog", nullable: false }
+              - column:
+                  name: short_name
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: slug
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: blog_type_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: meta_title
+                  type: VARCHAR(255)
+              - column:
+                  name: meta_description
+                  type: VARCHAR(500)
+              - column:
+                  name: meta_keywords
+                  type: VARCHAR(255)
+              - column:
+                  name: site_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog
+            columnNames: name
+            constraintName: uq_${cms.tablePrefix}blog_name
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog
+            columnNames: slug, site_id
+            constraintName: uq_${cms.tablePrefix}blog_slug_site_id
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog
+            columnNames: short_name
+            constraintName: uq_${cms.tablePrefix}blog_short_name
+
+  - changeSet:
+      id: 1.0.0-create-author
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}author
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}author", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: short_name
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: slug
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+              - column:
+                  name: profile_media_id
+                  type: BIGINT
+              - column:
+                  name: profile_image_url
+                  type: VARCHAR(500)
+              - column:
+                  name: website
+                  type: VARCHAR(255)
+              - column:
+                  name: social_links
+                  type: TEXT
+              - column:
+                  name: is_active
+                  type: BOOLEAN
+              - column:
+                  name: display_order
+                  type: INT
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}author
+            columnNames: name
+            constraintName: uq_${cms.tablePrefix}author_name
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}author
+            columnNames: slug
+            constraintName: uq_${cms.tablePrefix}author_slug
+
+  - changeSet:
+      id: 1.0.0-create-blog_tag
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}blog_tag
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}blog_tag", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: blog_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_tag
+            columnNames: name, blog_id
+            constraintName: uq_${cms.tablePrefix}blog_tag_name_blog_id
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_tag
+            columnNames: slug, blog_id
+            constraintName: uq_${cms.tablePrefix}blog_tag_slug_blog_id
+
+  - changeSet:
+      id: 1.0.0-create-blog_post
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}blog_post
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}blog_post", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: short_name
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: title
+                  type: VARCHAR(100)
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: content
+                  type: TEXT
+                  constraints: { nullable: false }
+              - column:
+                  name: author_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: blog_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: is_published
+                  type: BOOLEAN
+              - column:
+                  name: publish_date
+                  type: TIMESTAMP
+              - column:
+                  name: featured_media_id
+                  type: BIGINT
+              - column:
+                  name: featured_image
+                  type: VARCHAR(255)
+              - column:
+                  name: meta_title
+                  type: VARCHAR(255)
+              - column:
+                  name: meta_description
+                  type: VARCHAR(500)
+              - column:
+                  name: meta_keywords
+                  type: VARCHAR(255)
+              - column:
+                  name: read_time
+                  type: INT
+              - column:
+                  name: view_count
+                  type: BIGINT
+              - column:
+                  name: is_featured
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: excerpt
+                  type: TEXT
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post
+            columnNames: name, blog_id
+            constraintName: uq_${cms.tablePrefix}blog_post_name_blog_id
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post
+            columnNames: short_name, blog_id
+            constraintName: uq_${cms.tablePrefix}blog_post_short_name_blog_id
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post
+            columnNames: slug, blog_id
+            constraintName: uq_${cms.tablePrefix}blog_post_slug_blog_id
+
+  - changeSet:
+      id: 1.0.0-create-blog_post_tag_int
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}blog_post_tag_int
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}blog_post_tag_int", nullable: false }
+              - column:
+                  name: blog_post_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: blog_tag_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post_tag_int
+            columnNames: blog_post_id, blog_tag_id
+            constraintName: uq_${cms.tablePrefix}blog_post_tag_int_blog_post_id_blog_tag_id
+
+  - changeSet:
+      id: 1.0.0-create-blog_post_media
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}blog_post_media
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}blog_post_media", nullable: false }
+              - column:
+                  name: blog_post_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: media_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: alt_text
+                  type: VARCHAR(1000)
+              - column:
+                  name: caption
+                  type: VARCHAR(2000)
+              - column:
+                  name: url
+                  type: VARCHAR(1000)
+                  constraints: { nullable: false }
+              - column:
+                  name: thumbnail_url
+                  type: VARCHAR(1000)
+              - column:
+                  name: width
+                  type: INT
+              - column:
+                  name: height
+                  type: INT
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post_media
+            columnNames: blog_post_id, media_id
+            constraintName: uq_${cms.tablePrefix}blog_post_media_blog_post_id_media_id
+
+  - changeSet:
+      id: 1.0.0-create-blog_post_version
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}blog_post_version
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}blog_post_version", nullable: false }
+              - column:
+                  name: blog_post_id
+                  type: BIGINT
+              - column:
+                  name: project_id
+                  type: BIGINT
+              - column:
+                  name: project_update_id
+                  type: BIGINT
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: variant_key
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: channel
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+              - column:
+                  name: content
+                  type: TEXT
+                  constraints: { nullable: false }
+              - column:
+                  name: content_format
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: source_digest
+                  type: VARCHAR(64)
+              - column:
+                  name: source_commit
+                  type: VARCHAR(64)
+              - column:
+                  name: published_url
+                  type: VARCHAR(2000)
+              - column:
+                  name: published_date
+                  type: TIMESTAMP
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post_version
+            columnNames: blog_post_id, variant_key
+            constraintName: uq_${cms.tablePrefix}blog_post_version_blog_post_id_variant_key
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post_version
+            columnNames: project_id, variant_key
+            constraintName: uq_${cms.tablePrefix}blog_post_version_project_id_variant_key
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}blog_post_version
+            columnNames: project_update_id, variant_key
+            constraintName: uq_${cms.tablePrefix}blog_post_version_project_update_id_variant_key
+
+  - changeSet:
+      id: 1.0.0-create-project_category
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PROJECTS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}project_category
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}project_category", nullable: false }
+              - column:
+                  name: site_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: section
+                  type: VARCHAR(20)
+              - column:
+                  name: description
+                  type: VARCHAR(1000)
+              - column:
+                  name: featured_media_id
+                  type: BIGINT
+              - column:
+                  name: featured_image
+                  type: VARCHAR(500)
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: is_published
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}project_category
+            columnNames: slug, site_id
+            constraintName: uq_${cms.tablePrefix}project_category_slug_site_id
+
+  - changeSet:
+      id: 1.0.0-create-project
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PROJECTS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}project
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}project", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: short_name
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: TEXT
+              - column:
+                  name: content
+                  type: TEXT
+              - column:
+                  name: project_status
+                  type: VARCHAR(20)
+                  constraints: { nullable: false }
+              - column:
+                  name: github_url
+                  type: VARCHAR(255)
+              - column:
+                  name: live_url
+                  type: VARCHAR(255)
+              - column:
+                  name: featured_media_id
+                  type: BIGINT
+              - column:
+                  name: featured_image
+                  type: VARCHAR(255)
+              - column:
+                  name: image_alt
+                  type: VARCHAR(500)
+              - column:
+                  name: image_caption
+                  type: VARCHAR(1000)
+              - column:
+                  name: image_focal_x
+                  type: INT
+              - column:
+                  name: image_focal_y
+                  type: INT
+              - column:
+                  name: start_date
+                  type: TIMESTAMP
+              - column:
+                  name: end_date
+                  type: TIMESTAMP
+              - column:
+                  name: is_featured
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: site_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: category_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: is_published
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: publish_date
+                  type: TIMESTAMP
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}project
+            columnNames: slug, site_id
+            constraintName: uq_${cms.tablePrefix}project_slug_site_id
+
+  - changeSet:
+      id: 1.0.0-create-project_update
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PROJECTS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}project_update
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}project_update", nullable: false }
+              - column:
+                  name: project_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+                  constraints: { nullable: false }
+              - column:
+                  name: excerpt
+                  type: VARCHAR(1000)
+              - column:
+                  name: content
+                  type: TEXT
+                  constraints: { nullable: false }
+              - column:
+                  name: update_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: is_published
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: publish_date
+                  type: TIMESTAMP
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: featured_media_id
+                  type: BIGINT
+              - column:
+                  name: featured_image
+                  type: VARCHAR(500)
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}project_update
+            columnNames: slug, project_id
+            constraintName: uq_${cms.tablePrefix}project_update_slug_project_id
+
+  - changeSet:
+      id: 1.0.0-create-photo_album_folder
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PHOTOS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}photo_album_folder
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}photo_album_folder", nullable: false }
+              - column:
+                  name: site_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: parent_id
+                  type: BIGINT
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(500)
+              - column:
+                  name: folder_image_url
+                  type: VARCHAR(500)
+              - column:
+                  name: is_published
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: meta_title
+                  type: VARCHAR(255)
+              - column:
+                  name: meta_description
+                  type: VARCHAR(500)
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}photo_album_folder
+            columnNames: slug, site_id
+            constraintName: uq_${cms.tablePrefix}photo_album_folder_slug_site_id
+
+  - changeSet:
+      id: 1.0.0-create-photo_album
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PHOTOS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}photo_album
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}photo_album", nullable: false }
+              - column:
+                  name: site_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: photo_album_folder_id
+                  type: BIGINT
+              - column:
+                  name: project_id
+                  type: BIGINT
+              - column:
+                  name: project_update_id
+                  type: BIGINT
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: short_name
+                  type: VARCHAR(40)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+              - column:
+                  name: description
+                  type: VARCHAR(1000)
+              - column:
+                  name: cover_photo_id
+                  type: BIGINT
+              - column:
+                  name: cover_image_url
+                  type: VARCHAR(500)
+              - column:
+                  name: is_published
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: publish_date
+                  type: TIMESTAMP
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: location
+                  type: VARCHAR(200)
+              - column:
+                  name: location_latitude
+                  type: DOUBLE
+              - column:
+                  name: location_longitude
+                  type: DOUBLE
+              - column:
+                  name: album_date
+                  type: TIMESTAMP
+              - column:
+                  name: album_end_date
+                  type: TIMESTAMP
+              - column:
+                  name: primary_camera
+                  type: VARCHAR(100)
+              - column:
+                  name: primary_lens
+                  type: VARCHAR(100)
+              - column:
+                  name: weather
+                  type: VARCHAR(100)
+              - column:
+                  name: meta_title
+                  type: VARCHAR(255)
+              - column:
+                  name: meta_description
+                  type: VARCHAR(500)
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}photo_album
+            columnNames: slug, site_id
+            constraintName: uq_${cms.tablePrefix}photo_album_slug_site_id
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}photo_album
+            columnNames: short_name, site_id
+            constraintName: uq_${cms.tablePrefix}photo_album_short_name_site_id
+
+  - changeSet:
+      id: 1.0.0-create-photo
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PHOTOS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}photo
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}photo", nullable: false }
+              - column:
+                  name: photo_album_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: media_id
+                  type: BIGINT
+              - column:
+                  name: title
+                  type: VARCHAR(200)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: caption
+                  type: VARCHAR(500)
+              - column:
+                  name: description
+                  type: VARCHAR(1000)
+              - column:
+                  name: score
+                  type: INT
+              - column:
+                  name: is_favorite
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: is_album_cover
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: sort_order
+                  type: INT
+                  constraints: { nullable: false }
+              - column:
+                  name: is_published
+                  type: BOOLEAN
+                  constraints: { nullable: false }
+              - column:
+                  name: publish_date
+                  type: TIMESTAMP
+              - column:
+                  name: original_url
+                  type: VARCHAR(500)
+              - column:
+                  name: gallery_url
+                  type: VARCHAR(500)
+              - column:
+                  name: slideshow_url
+                  type: VARCHAR(500)
+              - column:
+                  name: thumbnail_url
+                  type: VARCHAR(500)
+              - column:
+                  name: original_filename
+                  type: VARCHAR(255)
+              - column:
+                  name: storage_key
+                  type: VARCHAR(500)
+              - column:
+                  name: mime_type
+                  type: VARCHAR(100)
+              - column:
+                  name: file_size
+                  type: BIGINT
+              - column:
+                  name: width
+                  type: INT
+              - column:
+                  name: height
+                  type: INT
+              - column:
+                  name: exif_date_taken
+                  type: TIMESTAMP
+              - column:
+                  name: exif_camera_make
+                  type: VARCHAR(100)
+              - column:
+                  name: exif_camera_model
+                  type: VARCHAR(100)
+              - column:
+                  name: exif_lens_model
+                  type: VARCHAR(200)
+              - column:
+                  name: exif_focal_length
+                  type: VARCHAR(20)
+              - column:
+                  name: exif_aperture
+                  type: VARCHAR(20)
+              - column:
+                  name: exif_shutter_speed
+                  type: VARCHAR(20)
+              - column:
+                  name: exif_iso
+                  type: INT
+              - column:
+                  name: exif_white_balance
+                  type: VARCHAR(50)
+              - column:
+                  name: exif_flash
+                  type: VARCHAR(50)
+              - column:
+                  name: exif_gps_latitude
+                  type: DOUBLE
+              - column:
+                  name: exif_gps_longitude
+                  type: DOUBLE
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}photo
+            columnNames: slug, photo_album_id
+            constraintName: uq_${cms.tablePrefix}photo_slug_photo_album_id
+
+  - changeSet:
+      id: 1.0.0-create-photo_tag
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PHOTOS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}photo_tag
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}photo_tag", nullable: false }
+              - column:
+                  name: name
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: slug
+                  type: VARCHAR(100)
+                  constraints: { nullable: false }
+              - column:
+                  name: description
+                  type: VARCHAR(255)
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}photo_tag
+            columnNames: slug
+            constraintName: uq_${cms.tablePrefix}photo_tag_slug
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}photo_tag
+            columnNames: name
+            constraintName: uq_${cms.tablePrefix}photo_tag_name
+
+  - changeSet:
+      id: 1.0.0-create-photo_tag_int
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PHOTOS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - createTable:
+            tableName: ${cms.tablePrefix}photo_tag_int
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints: { primaryKey: true, primaryKeyName: "pk_${cms.tablePrefix}photo_tag_int", nullable: false }
+              - column:
+                  name: photo_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: photo_tag_id
+                  type: BIGINT
+                  constraints: { nullable: false }
+              - column:
+                  name: create_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+              - column:
+                  name: modify_date
+                  type: TIMESTAMP
+                  constraints: { nullable: false }
+        - addUniqueConstraint:
+            tableName: ${cms.tablePrefix}photo_tag_int
+            columnNames: photo_id, photo_tag_id
+            constraintName: uq_${cms.tablePrefix}photo_tag_int_photo_id_photo_tag_id
+
+  - changeSet:
+      id: 1.0.0-constraints-media
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}media
+            baseColumnNames: media_type_id
+            referencedTableName: ${cms.tablePrefix}media_type
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}media_media_type_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}media
+            baseColumnNames: site_id
+            referencedTableName: ${cms.tablePrefix}site
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}media_site_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}media
+            indexName: idx_${cms.tablePrefix}media_site_id_name
+            columns:
+              - column: { name: site_id }
+              - column: { name: name }
+        - createIndex:
+            tableName: ${cms.tablePrefix}media
+            indexName: idx_${cms.tablePrefix}media_media_type_id
+            columns:
+              - column: { name: media_type_id }
+
+  - changeSet:
+      id: 1.0.0-constraints-blog
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog
+            baseColumnNames: blog_type_id
+            referencedTableName: ${cms.tablePrefix}blog_type
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_blog_type_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog
+            baseColumnNames: site_id
+            referencedTableName: ${cms.tablePrefix}site
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_site_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}author
+            baseColumnNames: profile_media_id
+            referencedTableName: ${cms.tablePrefix}media
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}author_profile_media_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_tag
+            baseColumnNames: blog_id
+            referencedTableName: ${cms.tablePrefix}blog
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_tag_blog_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post
+            baseColumnNames: author_id
+            referencedTableName: ${cms.tablePrefix}author
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_author_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post
+            baseColumnNames: blog_id
+            referencedTableName: ${cms.tablePrefix}blog
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_blog_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post
+            baseColumnNames: featured_media_id
+            referencedTableName: ${cms.tablePrefix}media
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_featured_media_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}blog_post
+            indexName: idx_${cms.tablePrefix}blog_post_blog_id_is_published
+            columns:
+              - column: { name: blog_id }
+              - column: { name: is_published }
+        - createIndex:
+            tableName: ${cms.tablePrefix}blog_post
+            indexName: idx_${cms.tablePrefix}blog_post_author_id
+            columns:
+              - column: { name: author_id }
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post_tag_int
+            baseColumnNames: blog_post_id
+            referencedTableName: ${cms.tablePrefix}blog_post
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_tag_int_blog_post_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post_tag_int
+            baseColumnNames: blog_tag_id
+            referencedTableName: ${cms.tablePrefix}blog_tag
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_tag_int_blog_tag_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}blog_post_tag_int
+            indexName: idx_${cms.tablePrefix}blog_post_tag_int_blog_tag_id
+            columns:
+              - column: { name: blog_tag_id }
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post_media
+            baseColumnNames: blog_post_id
+            referencedTableName: ${cms.tablePrefix}blog_post
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_media_blog_post_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post_media
+            baseColumnNames: media_id
+            referencedTableName: ${cms.tablePrefix}media
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_media_media_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}blog_post_media
+            indexName: idx_${cms.tablePrefix}blog_post_media_blog_post_id_sort_order
+            columns:
+              - column: { name: blog_post_id }
+              - column: { name: sort_order }
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post_version
+            baseColumnNames: blog_post_id
+            referencedTableName: ${cms.tablePrefix}blog_post
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_version_blog_post_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}blog_post_version
+            indexName: idx_${cms.tablePrefix}blog_post_version_blog_post_id_channel
+            columns:
+              - column: { name: blog_post_id }
+              - column: { name: channel }
+
+  - changeSet:
+      id: 1.0.0-constraints-projects
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PROJECTS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}project_category
+            baseColumnNames: site_id
+            referencedTableName: ${cms.tablePrefix}site
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}project_category_site_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}project_category
+            baseColumnNames: featured_media_id
+            referencedTableName: ${cms.tablePrefix}media
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}project_category_featured_media_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}project
+            baseColumnNames: featured_media_id
+            referencedTableName: ${cms.tablePrefix}media
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}project_featured_media_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}project
+            baseColumnNames: site_id
+            referencedTableName: ${cms.tablePrefix}site
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}project_site_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}project
+            baseColumnNames: category_id
+            referencedTableName: ${cms.tablePrefix}project_category
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}project_category_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}project
+            indexName: idx_${cms.tablePrefix}project_category_id_is_published_sort_order
+            columns:
+              - column: { name: category_id }
+              - column: { name: is_published }
+              - column: { name: sort_order }
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}project_update
+            baseColumnNames: project_id
+            referencedTableName: ${cms.tablePrefix}project
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}project_update_project_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}project_update
+            baseColumnNames: featured_media_id
+            referencedTableName: ${cms.tablePrefix}media
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}project_update_featured_media_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}project_update
+            indexName: idx_${cms.tablePrefix}project_update_project_id_is_published_update_date
+            columns:
+              - column: { name: project_id }
+              - column: { name: is_published }
+              - column: { name: update_date }
+
+  - changeSet:
+      id: 1.0.0-constraints-photos
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PHOTOS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_album_folder
+            baseColumnNames: site_id
+            referencedTableName: ${cms.tablePrefix}site
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_album_folder_site_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_album_folder
+            baseColumnNames: parent_id
+            referencedTableName: ${cms.tablePrefix}photo_album_folder
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_album_folder_parent_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}photo_album_folder
+            indexName: idx_${cms.tablePrefix}photo_album_folder_parent_id
+            columns:
+              - column: { name: parent_id }
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_album
+            baseColumnNames: site_id
+            referencedTableName: ${cms.tablePrefix}site
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_album_site_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_album
+            baseColumnNames: photo_album_folder_id
+            referencedTableName: ${cms.tablePrefix}photo_album_folder
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_album_photo_album_folder_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_album
+            baseColumnNames: cover_photo_id
+            referencedTableName: ${cms.tablePrefix}photo
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_album_cover_photo_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}photo_album
+            indexName: idx_${cms.tablePrefix}photo_album_photo_album_folder_id
+            columns:
+              - column: { name: photo_album_folder_id }
+        - createIndex:
+            tableName: ${cms.tablePrefix}photo_album
+            indexName: idx_${cms.tablePrefix}photo_album_is_published
+            columns:
+              - column: { name: is_published }
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo
+            baseColumnNames: photo_album_id
+            referencedTableName: ${cms.tablePrefix}photo_album
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_photo_album_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo
+            baseColumnNames: media_id
+            referencedTableName: ${cms.tablePrefix}media
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_media_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}photo
+            indexName: idx_${cms.tablePrefix}photo_photo_album_id_sort_order
+            columns:
+              - column: { name: photo_album_id }
+              - column: { name: sort_order }
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_tag_int
+            baseColumnNames: photo_id
+            referencedTableName: ${cms.tablePrefix}photo
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_tag_int_photo_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_tag_int
+            baseColumnNames: photo_tag_id
+            referencedTableName: ${cms.tablePrefix}photo_tag
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_tag_int_photo_tag_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}photo_tag_int
+            indexName: idx_${cms.tablePrefix}photo_tag_int_photo_tag_id
+            columns:
+              - column: { name: photo_tag_id }
+
+  # Links between two features: created when both are installed.
+  - changeSet:
+      id: 1.0.0-constraints-blog-projects
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PROJECTS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post_version
+            baseColumnNames: project_id
+            referencedTableName: ${cms.tablePrefix}project
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_version_project_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}blog_post_version
+            baseColumnNames: project_update_id
+            referencedTableName: ${cms.tablePrefix}project_update
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}blog_post_version_project_update_id
+
+  # Links between two features: created when both are installed.
+  - changeSet:
+      id: 1.0.0-constraints-photos-projects
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PHOTOS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',PROJECTS,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 THEN 1 ELSE 0 END
+      changes:
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_album
+            baseColumnNames: project_id
+            referencedTableName: ${cms.tablePrefix}project
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_album_project_id
+        - addForeignKeyConstraint:
+            baseTableName: ${cms.tablePrefix}photo_album
+            baseColumnNames: project_update_id
+            referencedTableName: ${cms.tablePrefix}project_update
+            referencedColumnNames: id
+            constraintName: fk_${cms.tablePrefix}photo_album_project_update_id
+        - createIndex:
+            tableName: ${cms.tablePrefix}photo_album
+            indexName: idx_${cms.tablePrefix}photo_album_project_id
+            columns:
+              - column: { name: project_id }
+        - createIndex:
+            tableName: ${cms.tablePrefix}photo_album
+            indexName: idx_${cms.tablePrefix}photo_album_project_update_id
+            columns:
+              - column: { name: project_update_id }
+
+  # Generic reference data (never content); off with cms.seedReferenceData=false.
+  - changeSet:
+      id: 1.0.0-seed-media_type
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND LOWER('${cms.seedReferenceData}') = 'true' THEN 1 ELSE 0 END
+      changes:
+        - insert:
+            tableName: ${cms.tablePrefix}media_type
+            columns:
+              - column: { name: name, value: "Image" }
+              - column: { name: code, value: "IMAGE" }
+              - column: { name: description, value: "Image files (JPEG, PNG, GIF, etc.)" }
+              - column: { name: is_active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 1 }
+              - column: { name: allowed_mime_types, value: "image/jpeg,image/png,image/heic,image/heif" }
+              - column: { name: allowed_extensions, value: "jpg,jpeg,png,heic,heif" }
+              - column: { name: max_file_size_mb, valueNumeric: 25 }
+              - column: { name: thumbnail_enabled, valueBoolean: true }
+              - column: { name: thumbnail_format, value: "JPEG" }
+              - column: { name: thumbnail_quality, valueNumeric: 85 }
+              - column: { name: gallery_enabled, valueBoolean: true }
+              - column: { name: gallery_format, value: "JPEG" }
+              - column: { name: gallery_quality, valueNumeric: 85 }
+              - column: { name: slideshow_enabled, valueBoolean: true }
+              - column: { name: slideshow_format, value: "JPEG" }
+              - column: { name: slideshow_quality, valueNumeric: 85 }
+              - column: { name: strip_metadata, valueBoolean: true }
+              - column: { name: require_alt_text, valueBoolean: false }
+              - column: { name: require_caption, valueBoolean: false }
+              - column: { name: cache_class, value: "MUTABLE" }
+              - column: { name: storage_prefix, value: "media" }
+              - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }
+        - insert:
+            tableName: ${cms.tablePrefix}media_type
+            columns:
+              - column: { name: name, value: "Video" }
+              - column: { name: code, value: "VIDEO" }
+              - column: { name: description, value: "Video files (MP4, WebM, etc.)" }
+              - column: { name: is_active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 2 }
+              - column: { name: thumbnail_enabled, valueBoolean: true }
+              - column: { name: thumbnail_format, value: "JPEG" }
+              - column: { name: thumbnail_quality, valueNumeric: 85 }
+              - column: { name: gallery_enabled, valueBoolean: true }
+              - column: { name: gallery_format, value: "JPEG" }
+              - column: { name: gallery_quality, valueNumeric: 85 }
+              - column: { name: slideshow_enabled, valueBoolean: true }
+              - column: { name: slideshow_format, value: "JPEG" }
+              - column: { name: slideshow_quality, valueNumeric: 85 }
+              - column: { name: strip_metadata, valueBoolean: false }
+              - column: { name: require_alt_text, valueBoolean: false }
+              - column: { name: require_caption, valueBoolean: false }
+              - column: { name: cache_class, value: "MUTABLE" }
+              - column: { name: storage_prefix, value: "media" }
+              - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }
+        - insert:
+            tableName: ${cms.tablePrefix}media_type
+            columns:
+              - column: { name: name, value: "Audio" }
+              - column: { name: code, value: "AUDIO" }
+              - column: { name: description, value: "Audio files (MP3, WAV, etc.)" }
+              - column: { name: is_active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 3 }
+              - column: { name: thumbnail_enabled, valueBoolean: true }
+              - column: { name: thumbnail_format, value: "JPEG" }
+              - column: { name: thumbnail_quality, valueNumeric: 85 }
+              - column: { name: gallery_enabled, valueBoolean: true }
+              - column: { name: gallery_format, value: "JPEG" }
+              - column: { name: gallery_quality, valueNumeric: 85 }
+              - column: { name: slideshow_enabled, valueBoolean: true }
+              - column: { name: slideshow_format, value: "JPEG" }
+              - column: { name: slideshow_quality, valueNumeric: 85 }
+              - column: { name: strip_metadata, valueBoolean: false }
+              - column: { name: require_alt_text, valueBoolean: false }
+              - column: { name: require_caption, valueBoolean: false }
+              - column: { name: cache_class, value: "MUTABLE" }
+              - column: { name: storage_prefix, value: "media" }
+              - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }
+        - insert:
+            tableName: ${cms.tablePrefix}media_type
+            columns:
+              - column: { name: name, value: "Document" }
+              - column: { name: code, value: "DOCUMENT" }
+              - column: { name: description, value: "Document files (PDF, DOCX, etc.)" }
+              - column: { name: is_active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 4 }
+              - column: { name: thumbnail_enabled, valueBoolean: true }
+              - column: { name: thumbnail_format, value: "JPEG" }
+              - column: { name: thumbnail_quality, valueNumeric: 85 }
+              - column: { name: gallery_enabled, valueBoolean: true }
+              - column: { name: gallery_format, value: "JPEG" }
+              - column: { name: gallery_quality, valueNumeric: 85 }
+              - column: { name: slideshow_enabled, valueBoolean: true }
+              - column: { name: slideshow_format, value: "JPEG" }
+              - column: { name: slideshow_quality, valueNumeric: 85 }
+              - column: { name: strip_metadata, valueBoolean: false }
+              - column: { name: require_alt_text, valueBoolean: false }
+              - column: { name: require_caption, valueBoolean: false }
+              - column: { name: cache_class, value: "MUTABLE" }
+              - column: { name: storage_prefix, value: "media" }
+              - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }
+        - insert:
+            tableName: ${cms.tablePrefix}media_type
+            columns:
+              - column: { name: name, value: "Other" }
+              - column: { name: code, value: "OTHER" }
+              - column: { name: description, value: "Other file types" }
+              - column: { name: is_active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 5 }
+              - column: { name: thumbnail_enabled, valueBoolean: true }
+              - column: { name: thumbnail_format, value: "JPEG" }
+              - column: { name: thumbnail_quality, valueNumeric: 85 }
+              - column: { name: gallery_enabled, valueBoolean: true }
+              - column: { name: gallery_format, value: "JPEG" }
+              - column: { name: gallery_quality, valueNumeric: 85 }
+              - column: { name: slideshow_enabled, valueBoolean: true }
+              - column: { name: slideshow_format, value: "JPEG" }
+              - column: { name: slideshow_quality, valueNumeric: 85 }
+              - column: { name: strip_metadata, valueBoolean: false }
+              - column: { name: require_alt_text, valueBoolean: false }
+              - column: { name: require_caption, valueBoolean: false }
+              - column: { name: cache_class, value: "MUTABLE" }
+              - column: { name: storage_prefix, value: "media" }
+              - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }
+
+  # Generic reference data (never content); off with cms.seedReferenceData=false.
+  - changeSet:
+      id: 1.0.0-seed-blog_type
+      author: qbit-cms
+      logicalFilePath: qbit-cms/changelog
+      preConditions:
+        - onFail: CONTINUE
+        - sqlCheck:
+            expectedResult: 1
+            sql: SELECT CASE WHEN POSITION(',CORE,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',MEDIA,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND POSITION(',BLOG,' IN CONCAT(',', REPLACE('${cms.features}', ' ', ''), ',')) > 0 AND LOWER('${cms.seedReferenceData}') = 'true' THEN 1 ELSE 0 END
+      changes:
+        - insert:
+            tableName: ${cms.tablePrefix}blog_type
+            columns:
+              - column: { name: name, value: "Site Blog" }
+              - column: { name: code, value: "SITE_BLOG" }
+              - column: { name: description, value: "A general blog for the site" }
+              - column: { name: is_active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 1 }
+              - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }
+        - insert:
+            tableName: ${cms.tablePrefix}blog_type
+            columns:
+              - column: { name: name, value: "Project Update Blog" }
+              - column: { name: code, value: "PROJECT_UPDATE_BLOG" }
+              - column: { name: description, value: "A blog for project updates" }
+              - column: { name: is_active, valueBoolean: true }
+              - column: { name: sort_order, valueNumeric: 2 }
+              - column: { name: create_date, valueComputed: CURRENT_TIMESTAMP }
+              - column: { name: modify_date, valueComputed: CURRENT_TIMESTAMP }

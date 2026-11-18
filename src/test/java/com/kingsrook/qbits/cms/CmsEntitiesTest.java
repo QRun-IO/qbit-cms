@@ -21,6 +21,7 @@ import java.io.Serializable;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
+import java.math.BigDecimal;
 import java.time.Instant;
 import com.kingsrook.qbits.cms.metadata.CmsTableDefinition;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
@@ -95,6 +96,10 @@ class CmsEntitiesTest
       if(type == Boolean.class)
       {
          return (true);
+      }
+      if(type == BigDecimal.class)
+      {
+         return (new BigDecimal("41.5"));
       }
       if(type == Instant.class)
       {

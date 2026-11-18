@@ -18,8 +18,10 @@ package com.kingsrook.qbits.cms.metadata;
 
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import com.kingsrook.qbits.cms.CmsFeature;
 import com.kingsrook.qqq.backend.core.model.data.QRecordEntity;
@@ -29,7 +31,8 @@ import com.kingsrook.qqq.backend.core.model.metadata.tables.Tier;
 /*******************************************************************************
  ** Everything the builder needs to know about one CMS table beyond its
  ** entity: label, icon, record label, screen sections, child tables, unique
- ** keys and which fields hold long text.
+ ** keys, which fields hold long text, which show a file preview and the
+ ** help text of fields.
  **
  ** @param logicalName       the unprefixed table name, e.g. "page"
  ** @param entityClass       the entity whose fields the table has
@@ -42,10 +45,12 @@ import com.kingsrook.qqq.backend.core.model.metadata.tables.Tier;
  ** @param children          child tables shown as lists on this table's records
  ** @param uniqueKeys        unique keys (field names)
  ** @param textFields        fields stored as TEXT (long, unbounded content)
+ ** @param previews          fields that hold a file's address and show it as a preview
+ ** @param helpTexts         help text by field name
  *******************************************************************************/
 public record CmsTableDefinition(String logicalName, Class<? extends QRecordEntity> entityClass, CmsFeature feature, String label, String icon,
                                  Kind kind, List<String> recordLabelFields, List<Section> sections, List<Child> children,
-                                 List<List<String>> uniqueKeys, Set<String> textFields)
+                                 List<List<String>> uniqueKeys, Set<String> textFields, List<Preview> previews, Map<String, String> helpTexts)
 {
    /*******************************************************************************
     ** How a table appears in the admin.
@@ -89,6 +94,22 @@ public record CmsTableDefinition(String logicalName, Class<? extends QRecordEnti
     ** @param orderBy          the child field to order by
     *******************************************************************************/
    public record Child(String childLogicalName, String joinField, String label, String associationName, String orderBy)
+   {
+   }
+
+
+
+   /*******************************************************************************
+    ** A field that holds a file's address and shows the file as a preview.
+    **
+    ** @param field             the field holding the address
+    ** @param thumbnailUrlField the field holding a thumbnail's address, or null when the
+    **                          address itself is the image
+    ** @param fileNameField     the field holding the file name, or null
+    ** @param altTextField      the field holding the alternative text, or null
+    ** @param captionField      the field holding a caption, or null
+    *******************************************************************************/
+   public record Preview(String field, String thumbnailUrlField, String fileNameField, String altTextField, String captionField)
    {
    }
 
@@ -142,6 +163,8 @@ public record CmsTableDefinition(String logicalName, Class<? extends QRecordEnti
       private final List<Child>                  children          = new ArrayList<>();
       private final List<List<String>>           uniqueKeys        = new ArrayList<>();
       private       Set<String>                  textFields        = Set.of();
+      private final List<Preview>                previews          = new ArrayList<>();
+      private final Map<String, String>          helpTexts         = new LinkedHashMap<>();
 
 
 
@@ -216,12 +239,46 @@ public record CmsTableDefinition(String logicalName, Class<? extends QRecordEnti
 
 
       /*******************************************************************************
+       ** A field holding one image's address, shown as that image.
+       *******************************************************************************/
+      public Builder imagePreview(String field, String altTextField, String captionField)
+      {
+         this.previews.add(new Preview(field, null, null, altTextField, captionField));
+         return (this);
+      }
+
+
+
+      /*******************************************************************************
+       ** A field holding a stored file's address, shown with its thumbnail, file
+       ** name, type and size (the fields mimeType, width, height and fileSize).
+       *******************************************************************************/
+      public Builder filePreview(String field, String thumbnailUrlField, String fileNameField, String altTextField, String captionField)
+      {
+         this.previews.add(new Preview(field, thumbnailUrlField, fileNameField, altTextField, captionField));
+         return (this);
+      }
+
+
+
+      /*******************************************************************************
+       ** Help text of a field.
+       *******************************************************************************/
+      public Builder help(String field, String text)
+      {
+         this.helpTexts.put(field, text);
+         return (this);
+      }
+
+
+
+      /*******************************************************************************
        ** The definition.
        *******************************************************************************/
       public CmsTableDefinition build()
       {
          return (new CmsTableDefinition(logicalName, entityClass, feature, label, icon, kind, recordLabelFields, List.copyOf(sections), List.copyOf(children),
-            List.copyOf(uniqueKeys), textFields));
+            List.copyOf(uniqueKeys), textFields, List.copyOf(previews), Map.copyOf(helpTexts)));
       }
    }
 }
