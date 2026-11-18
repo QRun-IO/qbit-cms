@@ -127,11 +127,15 @@ public record CmsTableDefinition(String logicalName, Class<? extends QRecordEnti
 
    /*******************************************************************************
     ** English plural of a label's last word ("Page Type" to "Page Types",
-    ** "Category" to "Categories").
+    ** "Category" to "Categories"). "Media" is its own plural.
     *******************************************************************************/
    public static String pluralize(String word)
    {
       String lower = word.toLowerCase(Locale.ROOT);
+      if(lower.endsWith("media"))
+      {
+         return (word);
+      }
       return (lower.endsWith("y") && !lower.endsWith("ay") && !lower.endsWith("ey") ? word.substring(0, word.length() - 1) + "ies" : word + "s");
    }
 

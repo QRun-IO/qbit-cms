@@ -143,6 +143,9 @@ class CmsContentFeaturesTest
       assertThat(qInstance.getTable("cms_photo_album").getField("locationLatitude").getType()).isEqualTo(QFieldType.DECIMAL);
       assertThat(qInstance.getTable("cms_photo_album").getField("photoAlbumFolderId").getBackendName()).isEqualTo("photo_album_folder_id");
       assertThat(qInstance.getTable("cms_blog_post").getRecordLabelFields()).containsExactly("title");
+      assertThat(qInstance.getTable("cms_media").getLabel()).isEqualTo("Media");
+      assertThat(qInstance.getTable("cms_blog_post_media").getLabel()).isEqualTo("Blog Post Media");
+      assertThat(qInstance.getTable("cms_project_category").getLabel()).isEqualTo("Project Categories");
 
       FieldAdornment stored = qInstance.getTable("cms_media").getField("publicUrl").getAdornment(AdornmentType.FILE_PREVIEW).orElseThrow();
       assertThat(stored.getValues()).containsEntry(AdornmentType.FilePreviewValues.THUMBNAIL_URL_FIELD, "thumbnailUrl")
@@ -372,7 +375,7 @@ class CmsContentFeaturesTest
       assertThat(top).contains("Media", "Blogs", "Projects", "Photos", "/app/cmsBlogs", "1 blog post");
       String blogsHome = html(qInstance, "cmsBlogsHome");
       assertThat(blogsHome).contains("Unpublished blog posts", "New blog post", "New author", "/app/cms_blog_post/");
-      assertThat(html(qInstance, "cmsMediaHome")).contains("Harbour at dawn", "New media");
+      assertThat(html(qInstance, "cmsMediaHome")).contains("Harbour at dawn", "New media").doesNotContain("medias");
       assertThat(html(qInstance, "cmsProjectsHome")).contains("The Harbour Project", "Unpublished projects");
       assertThat(html(qInstance, "cmsPhotosHome")).contains("Unpublished photo albums", "New album folder");
    }
