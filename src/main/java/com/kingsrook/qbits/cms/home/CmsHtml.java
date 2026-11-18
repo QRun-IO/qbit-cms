@@ -110,7 +110,7 @@ public final class CmsHtml
     *******************************************************************************/
    public static String muted(String html)
    {
-      return ("<span style=\"" + MUTED + ";font-size:13px\">" + html + "</span>");
+      return ("<span style=\"" + MUTED + ";font-size:.875rem\">" + html + "</span>");
    }
 
 
@@ -120,7 +120,7 @@ public final class CmsHtml
     *******************************************************************************/
    public static String heading(String text)
    {
-      return ("<div style=\"margin:18px 0 8px;font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;" + MUTED + "\">" + escape(text) + "</div>");
+      return ("<div style=\"margin:18px 0 8px;font-size:.875rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;" + MUTED + "\">" + escape(text) + "</div>");
    }
 
 
@@ -134,13 +134,13 @@ public final class CmsHtml
       for(Tile tile : tiles)
       {
          html.append("<div style=\"").append(CARD).append("\">");
-         html.append("<div style=\"font-size:13px;").append(MUTED).append(';').append(WRAP).append("\">").append(escape(tile.label())).append("</div>");
+         html.append("<div style=\"font-size:.875rem;").append(MUTED).append(';').append(WRAP).append("\">").append(escape(tile.label())).append("</div>");
          String value = tile.href() == null ? escape(tile.value())
             : "<a href=\"" + escape(tile.href()) + "\" style=\"color:inherit;text-decoration:none\">" + escape(tile.value()) + "</a>";
-         html.append("<div style=\"font-size:26px;font-weight:700;line-height:1.3;").append(WRAP).append("\">").append(value).append("</div>");
+         html.append("<div style=\"font-size:1.625rem;font-weight:600;line-height:1.3;").append(WRAP).append("\">").append(value).append("</div>");
          for(String note : tile.notes())
          {
-            html.append("<div style=\"font-size:13px;").append(WRAP).append("\">").append(note).append("</div>");
+            html.append("<div style=\"font-size:.875rem;").append(WRAP).append("\">").append(note).append("</div>");
          }
          html.append("</div>");
       }
@@ -159,7 +159,7 @@ public final class CmsHtml
       {
          html.append("<li style=\"display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;padding:7px 0;border-bottom:1px solid rgba(127,127,127,.18)\">");
          html.append("<span style=\"flex:1 1 14rem;").append(WRAP).append("\">").append(row.href() == null ? escape(row.title()) : link(row.href(), row.title())).append("</span>");
-         html.append("<span style=\"flex:0 1 auto;font-size:13px;").append(MUTED).append(';').append(WRAP).append("\">").append(escape(row.detail())).append("</span>");
+         html.append("<span style=\"flex:0 1 auto;font-size:.875rem;").append(MUTED).append(';').append(WRAP).append("\">").append(escape(row.detail())).append("</span>");
          html.append("</li>");
       }
       return (html.append("</ul>").toString());
@@ -172,7 +172,7 @@ public final class CmsHtml
     *******************************************************************************/
    public static String empty(String messageHtml)
    {
-      return ("<div style=\"padding:14px 2px;font-size:14px;" + MUTED + ';' + WRAP + "\">" + messageHtml + "</div>");
+      return ("<div style=\"padding:14px 2px;font-size:.875rem;" + MUTED + ';' + WRAP + "\">" + messageHtml + "</div>");
    }
 
 
@@ -182,7 +182,7 @@ public final class CmsHtml
     *******************************************************************************/
    public static String warning(String messageHtml)
    {
-      return ("<div style=\"margin:0 0 12px;padding:8px 12px;border-left:3px solid #d97706;border-radius:4px;background:rgba(217,119,6,.10);font-size:14px;"
+      return ("<div style=\"margin:0 0 12px;padding:8px 12px;border-left:3px solid #d97706;border-radius:4px;background:rgba(217,119,6,.10);font-size:.875rem;"
          + WRAP + "\">" + messageHtml + "</div>");
    }
 }

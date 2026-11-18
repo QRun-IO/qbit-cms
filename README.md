@@ -28,7 +28,7 @@ The CMS is extracted from the kof22 website, which runs it in production. Its da
      - include:  { file: qbit-cms/db/changelog/qbit-cms.changelog.yaml }
    ```
 
-   The changelog never touches a table it did not create. If a table with one of its names already exists, it halts with a message telling you to choose another prefix. It seeds only generic reference data (redirect, page, section, media and blog types); set `cms.seedReferenceData` to `false` to skip that.
+   The changelog is safe to include in a migration that must be repeatable: a second run changes nothing, the migration history included. The changelog never touches a table it did not create. If a table with one of its names already exists, it halts with a message telling you to choose another prefix. It seeds only generic reference data (redirect, page, section, media and blog types); set `cms.seedReferenceData` to `false` to skip that.
 3. **Produce the qbit** after your backends (and the parent app, if any) are on the instance:
 
    ```java
@@ -90,6 +90,10 @@ The qbit adds one app (`CMS`) with a home, and one sub-app per area, each with i
 Fields that hold an image's or a file's address show it as a preview (QQQ's file preview).
 
 The nav shows only main tables and reference data; child tables are edited on their parents' records. Each home shows only real data read as the current user: counts, drafts, inactive rows and recently changed records, readable at any width in light and dark mode. The qbit never sets the instance's home app.
+
+## Help
+
+The qbit ships its own help for every app, home, table, section, field, child list and value list (`help/qbit-cms.yaml`). The producer registers it when you use the default names (`cms_`, `cms`); a host that has the QQQ help tables then shows it with nothing to write. With your own prefixes, write your own bundle from it. Bulk screens that QQQ generates per table are the host's, as for any table.
 
 ## Permissions
 

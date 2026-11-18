@@ -14,11 +14,14 @@ databaseChangeLog:
 
   # Halt when a table with a qbit-cms name exists but was not created by this
   # changelog (a name collision): choose another cms.tablePrefix.
+  # It runs once, before the tables are created. Up to 0.1.0-RC.2 it ran on every migration (runAlways), which made
+  # every run rewrite its row in DATABASECHANGELOG: a second migration was never a no-op and a rollback by count
+  # began with this changeset. An install that already ran it keeps its row; validCheckSum accepts what it recorded.
   - changeSet:
       id: 1.0.0-guard-existing-tables
       author: qbit-cms
       logicalFilePath: qbit-cms/changelog
-      runAlways: true
+      validCheckSum: ANY
       preConditions:
         - onFail: HALT
         - onFailMessage: "A table named ${cms.tablePrefix}<name> exists but was not created by qbit-cms; set a different cms.tablePrefix"
