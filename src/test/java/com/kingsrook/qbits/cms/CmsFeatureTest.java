@@ -34,14 +34,16 @@ class CmsFeatureTest
    @Test
    void testFeatures()
    {
-      assertThat(CmsFeature.allAvailable()).containsExactly(CmsFeature.CORE);
+      assertThat(CmsFeature.allAvailable()).containsExactly(CmsFeature.CORE, CmsFeature.MEDIA, CmsFeature.BLOG, CmsFeature.PROJECTS, CmsFeature.PHOTOS);
       assertThat(CmsFeature.validate(CmsFeature.allAvailable())).isEmpty();
       assertThat(CmsFeature.validate(null)).containsExactly("features must include CORE");
       assertThat(CmsFeature.BLOG.getRequires()).containsExactly(CmsFeature.MEDIA);
       assertThat(CmsFeature.CORE.isAvailable()).isTrue();
 
-      assertThat(CmsFeature.validate(EnumSet.of(CmsFeature.CORE, CmsFeature.BLOG)))
-         .contains("feature BLOG requires MEDIA", "feature BLOG is not available in this version of qbit-cms");
+      assertThat(CmsFeature.validate(EnumSet.of(CmsFeature.CORE, CmsFeature.BLOG))).containsExactly("feature BLOG requires MEDIA");
+      assertThat(CmsFeature.validate(EnumSet.of(CmsFeature.CORE, CmsFeature.MEDIA, CmsFeature.BLOG, CmsFeature.PROJECTS, CmsFeature.PHOTOS))).isEmpty();
+      assertThat(CmsFeature.validate(EnumSet.of(CmsFeature.CORE, CmsFeature.STREAM)))
+         .contains("feature STREAM requires BLOG", "feature STREAM is not available in this version of qbit-cms");
       assertThat(CmsFeature.validate(EnumSet.of(CmsFeature.CORE, CmsFeature.PUBLISHING)))
          .contains("feature PUBLISHING requires BLOG or PROJECTS");
       assertThat(CmsFeature.validate(EnumSet.of(CmsFeature.CORE, CmsFeature.MEDIA, CmsFeature.BLOG, CmsFeature.STREAM, CmsFeature.PUBLISHING)))

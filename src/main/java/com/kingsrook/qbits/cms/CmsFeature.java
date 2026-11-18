@@ -38,17 +38,17 @@ public enum CmsFeature
    /** Sites, domains, redirects, pages, page sections, snippets, menus. */
    CORE(true),
 
-   /** The media library, media types and the storage SPI. */
-   MEDIA(false),
+   /** The media library and media types: a media record points at a file by its address (no upload yet). */
+   MEDIA(true),
 
-   /** Blogs, posts, tags, authors, post media and versions. */
-   BLOG(false, MEDIA),
+   /** Blogs, posts, tags, authors, post media and related versions. */
+   BLOG(true, MEDIA),
 
    /** Projects, project categories and project updates. */
-   PROJECTS(false, MEDIA),
+   PROJECTS(true, MEDIA),
 
    /** Photo albums, folders, photos and photo tags. */
-   PHOTOS(false, MEDIA),
+   PHOTOS(true, MEDIA),
 
    /** Publishing processes, publications and receipts. */
    PUBLISHING(false),

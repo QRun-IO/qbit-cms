@@ -1,0 +1,1365 @@
+# Help for the CMS: every app, home, table, section, field, child list and value list of the qbit, under its default
+# names (table prefix cms_, name prefix cms). CmsQBitProducer registers it when the host uses those names; a host with
+# its own prefixes writes its own. Keys are sorted by kind, then by name.
+bundle: qbit-cms
+version: 0.1.0
+layer: QBIT
+entries:
+  - key: app:cms;slot:help
+    summary: "The content of your websites: sites, pages, navigation, media, blogs, projects and photos."
+    content: |
+      The content of your websites: sites and their domains, redirects, pages, snippets and menus, the media library, blogs and their posts, projects and photo albums. The content is kept here as ordinary records; a website reads it from these tables.
+  - key: app:cmsBlogs;slot:help
+    summary: "Blogs, their posts and the authors who write them."
+    content: |
+      Blogs, their posts and the authors who write them. The tags of a blog are edited on the blog; the tags, media and related versions of a post are edited on the post. Settings holds the kinds of blog.
+  - key: app:cmsMedia;slot:help
+    summary: "The media library: the images and other files that content refers to, with their text and credit."
+    content: |
+      The media library: the images and other files that content refers to, with their text and credit. Settings holds the kinds of media and their rules.
+  - key: app:cmsNavigation;slot:help
+    summary: "The navigation menus of a site, such as the header and footer menus."
+    content: |
+      The navigation menus of a site, such as the header and footer menus. The entries of a menu are edited on the menu itself.
+  - key: app:cmsPages;slot:help
+    summary: "Pages and the reusable snippets of a site."
+    content: |
+      Pages and the reusable snippets of a site. A page is made of ordered sections and can sit under a parent page. Settings holds the kinds of page and of page section.
+  - key: app:cmsPhotos;slot:help
+    summary: "Photo albums, the folders they are kept in, and the tags photos carry. The photos of an album are edited on the album."
+  - key: app:cmsProjects;slot:help
+    summary: "Projects and the categories they are grouped in. The updates of a project are edited on the project."
+  - key: app:cmsSites;slot:help
+    summary: "The websites this content belongs to, the host names of each, and the redirects of each."
+    content: |
+      The websites this content belongs to, the host names of each, and the redirects of each. Settings holds the kinds of redirect.
+  - key: widget:cmsBlogsHome;slot:label
+    summary: "An overview of blogs, posts and authors: counts, drafts, inactive authors and recent changes."
+    content: |
+      An overview of blogs, posts and authors: counts, posts that are not published, inactive authors and the records changed most recently. It shows only what you may read.
+  - key: widget:cmsHome;slot:label
+    summary: "An overview of the content: how much there is, what is a draft or inactive, and what changed."
+    content: |
+      An overview of the content: how much there is of each kind, what is still a draft or inactive, and what changed most recently. It shows only what you may read.
+  - key: widget:cmsMediaHome;slot:label
+    summary: "An overview of the media library: how many files there are, inactive ones and the records changed most recently."
+    content: |
+      An overview of the media library: how many files there are, inactive ones and the records changed most recently. It shows only what you may read.
+  - key: widget:cmsNavigationHome;slot:label
+    summary: "An overview of menus and their items: counts, inactive ones and the records changed most recently."
+    content: |
+      An overview of menus and their items: counts, inactive ones and the records changed most recently. It shows only what you may read.
+  - key: widget:cmsPagesHome;slot:label
+    summary: "An overview of pages and snippets: counts, drafts, inactive snippets and recent changes."
+    content: |
+      An overview of pages and snippets: counts, pages that are not published, inactive snippets and the records changed most recently. It shows only what you may read.
+  - key: widget:cmsPhotosHome;slot:label
+    summary: "An overview of photo albums, folders and tags: counts, what is not published and the records changed most recently."
+    content: |
+      An overview of photo albums, folders and tags: counts, what is not published and the records changed most recently. It shows only what you may read.
+  - key: widget:cmsProjectsHome;slot:label
+    summary: "An overview of projects and their categories: counts, what is not published and the records changed most recently."
+    content: |
+      An overview of projects and their categories: counts, what is not published and the records changed most recently. It shows only what you may read.
+  - key: widget:cmsSitesHome;slot:label
+    summary: "An overview of sites, domains and redirects: counts, inactive redirects and the records changed most recently."
+    content: |
+      An overview of sites, domains and redirects: counts, inactive redirects and the records changed most recently. It shows only what you may read.
+  - key: widget:cms_author_cms_blog_post_authorId;slot:label
+    summary: "The posts this author wrote."
+  - key: widget:cms_blog_cms_blog_post_blogId;slot:label
+    summary: "The posts of this blog."
+  - key: widget:cms_blog_cms_blog_tag_blogId;slot:label
+    summary: "The tags posts of this blog can carry."
+  - key: widget:cms_blog_post_cms_blog_post_media_blogPostId;slot:label
+    summary: "The media files attached to this post, in their order."
+  - key: widget:cms_blog_post_cms_blog_post_tag_int_blogPostId;slot:label
+    summary: "The tags on this post."
+  - key: widget:cms_blog_post_cms_blog_post_version_blogPostId;slot:label
+    summary: "Versions of this post written for other channels, such as LinkedIn."
+  - key: widget:cms_blog_tag_cms_blog_post_tag_int_blogTagId;slot:label
+    summary: "The posts that carry this tag."
+  - key: widget:cms_media_type_cms_media_mediaTypeId;slot:label
+    summary: "The files in the media library that are of this kind."
+  - key: widget:cms_menu_cms_menu_item_menuId;slot:label
+    summary: "The entries of this menu, in their display order."
+  - key: widget:cms_menu_item_cms_menu_item_parentId;slot:label
+    summary: "The entries nested under this menu entry, in their display order."
+  - key: widget:cms_page_cms_page_parentPageId;slot:label
+    summary: "The pages that sit under this page, in their order."
+  - key: widget:cms_page_cms_page_section_pageId;slot:label
+    summary: "The sections this page is made of, in their order."
+  - key: widget:cms_photo_album_cms_photo_photoAlbumId;slot:label
+    summary: "The photos of this album, in their order."
+  - key: widget:cms_photo_album_folder_cms_photo_album_folder_parentId;slot:label
+    summary: "The folders inside this folder, in their order."
+  - key: widget:cms_photo_album_folder_cms_photo_album_photoAlbumFolderId;slot:label
+    summary: "The albums in this folder, in their order."
+  - key: widget:cms_photo_cms_photo_tag_int_photoId;slot:label
+    summary: "The tags on this photo."
+  - key: widget:cms_photo_tag_cms_photo_tag_int_photoTagId;slot:label
+    summary: "The photos that carry this tag."
+  - key: widget:cms_project_category_cms_project_categoryId;slot:label
+    summary: "The projects in this category, in their order."
+  - key: widget:cms_project_cms_blog_post_version_projectId;slot:label
+    summary: "Versions of this project's text written for other channels, such as LinkedIn."
+  - key: widget:cms_project_cms_photo_album_projectId;slot:label
+    summary: "The photo albums that belong to this project."
+  - key: widget:cms_project_cms_project_update_projectId;slot:label
+    summary: "The dated updates on this project."
+  - key: widget:cms_project_update_cms_blog_post_version_projectUpdateId;slot:label
+    summary: "Versions of this update written for other channels, such as LinkedIn."
+  - key: widget:cms_project_update_cms_photo_album_projectUpdateId;slot:label
+    summary: "The photo albums that belong to this update."
+  - key: widget:cms_site_cms_domain_siteId;slot:label
+    summary: "The host names of this site. One of them is the primary one."
+  - key: table:cms_author;slot:help
+    summary: "A person who writes posts. An author is shown with their posts by name, with a picture and links."
+  - key: table:cms_author;section:author
+    summary: "The author's name, their address part, whether they are active and a short description."
+  - key: table:cms_author;section:cms_author_cms_blog_post_authorId
+    summary: "The posts this author wrote."
+  - key: table:cms_author;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_author;section:links
+    summary: "Where readers can find the author: a website, an email address and social profiles."
+  - key: table:cms_author;section:profile
+    summary: "The author's picture and their place in lists of authors."
+  - key: table:cms_author;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_author;field:description
+    summary: "A sentence or two about the author."
+  - key: table:cms_author;field:displayOrder
+    summary: "A number that puts authors in order: lower numbers come first."
+  - key: table:cms_author;field:email
+    summary: "An email address shown with the author. Leave it empty to show none: whatever is entered here is meant to be public."
+  - key: table:cms_author;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_author;field:isActive
+    summary: "Whether the author is shown and can be chosen for new posts."
+  - key: table:cms_author;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_author;field:name
+    summary: "The author's name as readers see it. It must be unique."
+  - key: table:cms_author;field:profileImageUrl
+    summary: "The address of the author's picture."
+  - key: table:cms_author;field:profileMediaId
+    summary: "The author's picture, from the media library."
+  - key: table:cms_author;field:shortName
+    summary: "A short name for the author."
+  - key: table:cms_author;field:slug
+    summary: "The part of a public address that names this author. It must be unique."
+  - key: table:cms_author;field:socialLinks
+    summary: "The author's social profiles, in the form the website expects (usually a small JSON document of names and addresses)."
+  - key: table:cms_author;field:website
+    summary: "The address of the author's own website."
+  - key: table:cms_blog;slot:help
+    summary: "A blog of a site: a named stream of posts with its own tags."
+  - key: table:cms_blog;section:blog
+    summary: "The name of the blog, its address part, its kind, its site and a description."
+  - key: table:cms_blog;section:cms_blog_cms_blog_post_blogId
+    summary: "The posts of this blog."
+  - key: table:cms_blog;section:cms_blog_cms_blog_tag_blogId
+    summary: "The tags posts of this blog can carry."
+  - key: table:cms_blog;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_blog;section:seo
+    summary: "What search engines and link previews are offered for the blog."
+  - key: table:cms_blog;field:blogTypeId
+    summary: "The kind of blog."
+  - key: table:cms_blog;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_blog;field:description
+    summary: "What the blog is about."
+  - key: table:cms_blog;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_blog;field:metaDescription
+    summary: "The short description offered to search engines and link previews."
+  - key: table:cms_blog;field:metaKeywords
+    summary: "Keywords offered to search engines, separated by commas."
+  - key: table:cms_blog;field:metaTitle
+    summary: "The title offered to search engines and link previews. Empty means the record's own title is used."
+  - key: table:cms_blog;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_blog;field:name
+    summary: "The name of the blog. It must be unique."
+  - key: table:cms_blog;field:shortName
+    summary: "A short name for the blog. It must be unique."
+  - key: table:cms_blog;field:siteId
+    summary: "The site this record belongs to."
+  - key: table:cms_blog;field:slug
+    summary: "The part of a public address that names this blog, for example news. It must be unique within its site."
+  - key: table:cms_blog_post;slot:help
+    summary: "A post of a blog: its text, its author, its publication and its image."
+    content: |
+      A post of a blog: its title and text, who wrote it, whether and when it is published, its image and what search engines are offered.
+  - key: table:cms_blog_post;section:blogPost
+    summary: "The title and names of the post, its address part, its blog and author, and whether and when it is published."
+  - key: table:cms_blog_post;section:cms_blog_post_cms_blog_post_media_blogPostId
+    summary: "The media files attached to this post, in their order."
+  - key: table:cms_blog_post;section:cms_blog_post_cms_blog_post_tag_int_blogPostId
+    summary: "The tags on this post."
+  - key: table:cms_blog_post;section:cms_blog_post_cms_blog_post_version_blogPostId
+    summary: "Versions of this post written for other channels, such as LinkedIn."
+  - key: table:cms_blog_post;section:content
+    summary: "The text of the post, a short summary, a description and the reading time."
+  - key: table:cms_blog_post;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_blog_post;section:featured
+    summary: "The image shown with the post, and whether the post is featured."
+  - key: table:cms_blog_post;section:seo
+    summary: "What search engines and link previews are offered for the post."
+  - key: table:cms_blog_post;section:usage
+    summary: "How often the post has been read. Kept by the website that shows it."
+  - key: table:cms_blog_post;field:authorId
+    summary: "Who wrote the post."
+  - key: table:cms_blog_post;field:blogId
+    summary: "The blog this post belongs to."
+  - key: table:cms_blog_post;field:content
+    summary: "The text of the post."
+  - key: table:cms_blog_post;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_blog_post;field:description
+    summary: "What the post is about, in a sentence."
+  - key: table:cms_blog_post;field:excerpt
+    summary: "A short summary, shown in lists and previews."
+  - key: table:cms_blog_post;field:featuredImage
+    summary: "The address of the image shown with this record."
+  - key: table:cms_blog_post;field:featuredMediaId
+    summary: "The image from the media library that is shown with this record."
+  - key: table:cms_blog_post;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_blog_post;field:isFeatured
+    summary: "Whether the post is put forward, for example on a home page."
+  - key: table:cms_blog_post;field:isPublished
+    summary: "Whether the website shows this post. A new post starts as a draft."
+  - key: table:cms_blog_post;field:metaDescription
+    summary: "The short description offered to search engines and link previews."
+  - key: table:cms_blog_post;field:metaKeywords
+    summary: "Keywords offered to search engines, separated by commas."
+  - key: table:cms_blog_post;field:metaTitle
+    summary: "The title offered to search engines and link previews. Empty means the record's own title is used."
+  - key: table:cms_blog_post;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_blog_post;field:name
+    summary: "A name for the post, for the people who maintain it. It must be unique within its blog."
+  - key: table:cms_blog_post;field:publishDate
+    summary: "When the record was published, or is to be."
+  - key: table:cms_blog_post;field:readTime
+    summary: "How long the post takes to read, in minutes."
+  - key: table:cms_blog_post;field:shortName
+    summary: "A short name for the post. It must be unique within its blog."
+  - key: table:cms_blog_post;field:slug
+    summary: "The part of a public address that names this post, for example first-light. It must be unique within its blog."
+  - key: table:cms_blog_post;field:title
+    summary: "The title readers see."
+  - key: table:cms_blog_post;field:viewCount
+    summary: "How often the post has been read."
+  - key: table:cms_blog_post_media;slot:help
+    summary: "A media file attached to a post, with its place among the post's files and the text shown with it."
+  - key: table:cms_blog_post_media;section:blogPostMedia
+    summary: "The post, the file, its place in the order and its addresses."
+  - key: table:cms_blog_post_media;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_blog_post_media;section:size
+    summary: "The dimensions of the image in pixels."
+  - key: table:cms_blog_post_media;section:text
+    summary: "The text shown with the file on this post."
+  - key: table:cms_blog_post_media;field:altText
+    summary: "A description of the image for people who cannot see it."
+  - key: table:cms_blog_post_media;field:blogPostId
+    summary: "The post the file is attached to."
+  - key: table:cms_blog_post_media;field:caption
+    summary: "A line of text shown with the image."
+  - key: table:cms_blog_post_media;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_blog_post_media;field:height
+    summary: "The height in pixels."
+  - key: table:cms_blog_post_media;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_blog_post_media;field:mediaId
+    summary: "The file in the media library."
+  - key: table:cms_blog_post_media;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_blog_post_media;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_blog_post_media;field:thumbnailUrl
+    summary: "The address of the small version of the image."
+  - key: table:cms_blog_post_media;field:url
+    summary: "The address of the file as shown on the post."
+  - key: table:cms_blog_post_media;field:width
+    summary: "The width in pixels."
+  - key: table:cms_blog_post_tag_int;slot:help
+    summary: "One tag on one post."
+  - key: table:cms_blog_post_tag_int;section:blogPostTag
+    summary: "The post and the tag it carries."
+  - key: table:cms_blog_post_tag_int;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_blog_post_tag_int;field:blogPostId
+    summary: "The post that carries the tag."
+  - key: table:cms_blog_post_tag_int;field:blogTagId
+    summary: "The tag. It must be a tag of the post's blog."
+  - key: table:cms_blog_post_tag_int;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_blog_post_tag_int;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_blog_post_tag_int;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_blog_post_version;slot:help
+    summary: "A version of a piece of content written for another channel, for example a shorter text for LinkedIn."
+    content: |
+      A version of a piece of content written for another channel, for example a shorter text for LinkedIn. It belongs to one post, one project or one project update.
+  - key: table:cms_blog_post_version;section:content
+    summary: "The title and the text of the version, and the format the text is written in."
+  - key: table:cms_blog_post_version;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_blog_post_version;section:publication
+    summary: "Where and when the version was published outside the website."
+  - key: table:cms_blog_post_version;section:source
+    summary: "Where the text came from, for versions that are generated from a source file."
+  - key: table:cms_blog_post_version;section:version
+    summary: "What the version is of, its name and key, the channel it is for and how far it has got."
+  - key: table:cms_blog_post_version;field:blogPostId
+    summary: "The post this is a version of. Empty when it is a version of a project or of a project update."
+  - key: table:cms_blog_post_version;field:channel
+    summary: "Where the version is meant to be published."
+  - key: table:cms_blog_post_version;field:content
+    summary: "The text of the version."
+  - key: table:cms_blog_post_version;field:contentFormat
+    summary: "The format the text is written in."
+  - key: table:cms_blog_post_version;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_blog_post_version;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_blog_post_version;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_blog_post_version;field:name
+    summary: "A name for the version, for example LinkedIn."
+  - key: table:cms_blog_post_version;field:projectId
+    summary: "The project this is a version of. Empty when it is a version of a post or of a project update."
+  - key: table:cms_blog_post_version;field:projectUpdateId
+    summary: "The project update this is a version of. Empty when it is a version of a post or of a project."
+  - key: table:cms_blog_post_version;field:publishedDate
+    summary: "When the version was published."
+  - key: table:cms_blog_post_version;field:publishedUrl
+    summary: "The address at which the version was published."
+  - key: table:cms_blog_post_version;field:sourceCommit
+    summary: "The revision of the source the text was generated from."
+  - key: table:cms_blog_post_version;field:sourceDigest
+    summary: "A fingerprint of the source the text was generated from."
+  - key: table:cms_blog_post_version;field:status
+    summary: "How far the version has got: draft, ready, published externally or archived."
+  - key: table:cms_blog_post_version;field:title
+    summary: "The title of this version, when it differs from the original."
+  - key: table:cms_blog_post_version;field:variantKey
+    summary: "A short key that tells the versions of one piece of content apart, for example linkedin."
+    content: |
+      A short key that tells the versions of one piece of content apart, for example linkedin. It must be unique within the post, project or update.
+  - key: table:cms_blog_tag;slot:help
+    summary: "A tag of one blog. Posts of that blog carry it, and readers find posts by it."
+  - key: table:cms_blog_tag;section:cms_blog_tag_cms_blog_post_tag_int_blogTagId
+    summary: "The posts that carry this tag."
+  - key: table:cms_blog_tag;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_blog_tag;section:tag
+    summary: "The name of the tag, its address part, its blog and a description."
+  - key: table:cms_blog_tag;field:blogId
+    summary: "The blog this tag belongs to."
+  - key: table:cms_blog_tag;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_blog_tag;field:description
+    summary: "What the tag is used for."
+  - key: table:cms_blog_tag;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_blog_tag;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_blog_tag;field:name
+    summary: "The tag as readers see it. It must be unique within its blog."
+  - key: table:cms_blog_tag;field:slug
+    summary: "The part of a public address that names this tag. It must be unique within its blog."
+  - key: table:cms_blog_type;slot:help
+    summary: "A kind of blog, for example a general site blog or a blog of project updates."
+  - key: table:cms_blog_type;section:blogType
+    summary: "The name and code of the kind, whether it is in use, its place in lists and a description."
+  - key: table:cms_blog_type;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_blog_type;field:code
+    summary: "A short, stable code for this record, used by the website and by imports. It must be unique."
+  - key: table:cms_blog_type;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_blog_type;field:description
+    summary: "What blogs of this kind are for."
+  - key: table:cms_blog_type;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_blog_type;field:isActive
+    summary: "Whether the record is in use. Turn it off to retire a record without deleting it."
+  - key: table:cms_blog_type;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_blog_type;field:name
+    summary: "The name of the kind. It must be unique."
+  - key: table:cms_blog_type;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_domain;slot:help
+    summary: "A host name of a site. A site can have several; one of them is the primary one."
+  - key: table:cms_domain;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_domain;section:domain
+    summary: "The host name, the site it belongs to, whether it is the primary one, and its names."
+  - key: table:cms_domain;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_domain;field:description
+    summary: "What this host name is for."
+  - key: table:cms_domain;field:fqdn
+    summary: "The full host name, for example www.example.com. It must be unique."
+  - key: table:cms_domain;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_domain;field:isPrimary
+    summary: "Whether this is the main host name of the site."
+  - key: table:cms_domain;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_domain;field:name
+    summary: "A name for this host name. It must be unique."
+  - key: table:cms_domain;field:shortName
+    summary: "A short name for this host name. It must be unique."
+  - key: table:cms_domain;field:siteId
+    summary: "The site this host name belongs to."
+  - key: table:cms_media;slot:help
+    summary: "A file in the media library of a site: an image, a video, a document or another file that content refers to."
+    content: |
+      A file in the media library of a site: an image, a video, a document or another file that content refers to. In this release a record points at a file by its address; the CMS does not upload or store files itself.
+  - key: table:cms_media;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_media;section:file
+    summary: "What the file is: its name, type, size and dimensions."
+    content: |
+      What the file is: its name, type, size and dimensions. The values a person cannot change are filled in when a file is stored by an upload.
+  - key: table:cms_media;section:media
+    summary: "The name of the file, its address, its kind, its site and whether it is in use."
+  - key: table:cms_media;section:renditions
+    summary: "The addresses of the smaller versions of an image."
+  - key: table:cms_media;section:textAndCredit
+    summary: "The text that goes with the file: alternative text, a caption, a credit and a license."
+  - key: table:cms_media;field:altText
+    summary: "A description of the image for people who cannot see it."
+  - key: table:cms_media;field:caption
+    summary: "A line of text shown with the image."
+  - key: table:cms_media;field:checksum
+    summary: "A fingerprint of the file's content, by which two copies of the same file are recognised."
+  - key: table:cms_media;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_media;field:credit
+    summary: "Who made the file, as it is to be credited."
+  - key: table:cms_media;field:description
+    summary: "What the file shows or contains."
+  - key: table:cms_media;field:duration
+    summary: "The length of a video or sound file in seconds."
+  - key: table:cms_media;field:fileExtension
+    summary: "The extension of the file, for example jpg."
+  - key: table:cms_media;field:fileName
+    summary: "The name the file had when it was uploaded."
+  - key: table:cms_media;field:fileSize
+    summary: "The size of the file in bytes."
+  - key: table:cms_media;field:galleryUrl
+    summary: "The address of the medium version of the image, used on pages."
+  - key: table:cms_media;field:height
+    summary: "The height in pixels."
+  - key: table:cms_media;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_media;field:isActive
+    summary: "Whether the file may be chosen for content. Turn it off to retire a file without deleting it."
+  - key: table:cms_media;field:license
+    summary: "The license under which the file may be used."
+  - key: table:cms_media;field:mediaTypeId
+    summary: "The kind of file, which sets the rules for it."
+  - key: table:cms_media;field:mimeType
+    summary: "The type of the file, for example image/jpeg. A preview is shown for images."
+  - key: table:cms_media;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_media;field:name
+    summary: "The name of the file in the library, for the people who pick it."
+  - key: table:cms_media;field:publicUrl
+    summary: "The address at which the file is reached. For an image this is the version shown on pages."
+  - key: table:cms_media;field:siteId
+    summary: "The site this record belongs to."
+  - key: table:cms_media;field:slideshowUrl
+    summary: "The address of the large version of the image, used full screen."
+  - key: table:cms_media;field:slug
+    summary: "A short name for the file: lower-case letters, digits and hyphens."
+  - key: table:cms_media;field:storageKey
+    summary: "Where the file is kept in storage. Filled in when a file is stored by an upload."
+  - key: table:cms_media;field:thumbnailUrl
+    summary: "The address of the small version of the image, used in lists."
+  - key: table:cms_media;field:width
+    summary: "The width in pixels."
+  - key: table:cms_media_type;slot:help
+    summary: "A kind of media file, such as image, video or document, with the rules for files of that kind."
+    content: |
+      A kind of media file, such as image, video or document, with the rules for files of that kind: what may be uploaded, which versions of an image are made, which text is required, and how files are cached and stored. The rules are read by whatever uploads files; this release of the CMS has no upload of its own.
+  - key: table:cms_media_type;section:cacheStorage
+    summary: "How long files of this kind may be cached, and the storage folder new files go to."
+  - key: table:cms_media_type;section:cms_media_type_cms_media_mediaTypeId
+    summary: "The files in the media library that are of this kind."
+  - key: table:cms_media_type;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_media_type;section:mediaType
+    summary: "The name and code of the kind, whether it is in use and its place in lists."
+  - key: table:cms_media_type;section:privacy
+    summary: "What is removed from uploads, which text is required, and the default credit and license."
+    content: |
+      What is removed from uploaded images, which text a file of this kind must have, and the credit and license it gets when none is given.
+  - key: table:cms_media_type;section:renditions
+    summary: "The smaller versions made of an uploaded image: thumbnail, gallery and slideshow."
+    content: |
+      The smaller versions made of an uploaded image (thumbnail, gallery and slideshow): whether each is made, how wide, in which format and at which quality.
+  - key: table:cms_media_type;section:uploadRules
+    summary: "Which files of this kind are accepted: their types, their extensions and their largest size."
+  - key: table:cms_media_type;field:allowedExtensions
+    summary: "The file extensions that are accepted, separated by commas and without dots, for example jpg, png."
+    content: |
+      The file extensions that are accepted, separated by commas and without dots, for example jpg, png. Empty accepts any extension.
+  - key: table:cms_media_type;field:allowedMimeTypes
+    summary: "The file types that are accepted, separated by commas. Empty accepts any type."
+    content: |
+      The file types that are accepted, separated by commas, for example image/jpeg, image/png or image/*. Empty accepts any type.
+  - key: table:cms_media_type;field:cacheClass
+    summary: "How long browsers and content delivery networks may keep files of this kind."
+  - key: table:cms_media_type;field:code
+    summary: "A short, stable code for this record, used by the website and by imports. It must be unique."
+  - key: table:cms_media_type;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_media_type;field:defaultCredit
+    summary: "The credit a file of this kind gets when none is given."
+  - key: table:cms_media_type;field:defaultLicense
+    summary: "The license a file of this kind gets when none is given."
+  - key: table:cms_media_type;field:description
+    summary: "What files of this kind are."
+  - key: table:cms_media_type;field:galleryEnabled
+    summary: "Whether a gallery version is made of an uploaded image of this kind."
+  - key: table:cms_media_type;field:galleryFormat
+    summary: "The image format the gallery version is written in."
+  - key: table:cms_media_type;field:galleryQuality
+    summary: "The JPEG or WebP quality of the gallery version, from 1 to 100. Empty means 85."
+  - key: table:cms_media_type;field:galleryWidth
+    summary: "The largest width of the gallery version, in pixels. Empty keeps the built-in width."
+  - key: table:cms_media_type;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_media_type;field:isActive
+    summary: "Whether the record is in use. Turn it off to retire a record without deleting it."
+  - key: table:cms_media_type;field:maxFileSizeMb
+    summary: "The largest file that is accepted, in megabytes. Empty sets no limit of its own."
+  - key: table:cms_media_type;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_media_type;field:name
+    summary: "The name of the kind, for example Image."
+  - key: table:cms_media_type;field:requireAltText
+    summary: "Whether a file of this kind must have alternative text."
+  - key: table:cms_media_type;field:requireCaption
+    summary: "Whether a file of this kind must have a caption."
+  - key: table:cms_media_type;field:slideshowEnabled
+    summary: "Whether a slideshow version is made of an uploaded image of this kind."
+  - key: table:cms_media_type;field:slideshowFormat
+    summary: "The image format the slideshow version is written in."
+  - key: table:cms_media_type;field:slideshowQuality
+    summary: "The JPEG or WebP quality of the slideshow version, from 1 to 100. Empty means 85."
+  - key: table:cms_media_type;field:slideshowWidth
+    summary: "The largest width of the slideshow version, in pixels. Empty keeps the built-in width."
+  - key: table:cms_media_type;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_media_type;field:storagePrefix
+    summary: "The storage folder new files of this kind go to, for example media."
+  - key: table:cms_media_type;field:stripMetadata
+    summary: "Whether camera data, location and other embedded data are removed from an uploaded image."
+  - key: table:cms_media_type;field:thumbnailEnabled
+    summary: "Whether a thumbnail version is made of an uploaded image of this kind."
+  - key: table:cms_media_type;field:thumbnailFormat
+    summary: "The image format the thumbnail version is written in."
+  - key: table:cms_media_type;field:thumbnailQuality
+    summary: "The JPEG or WebP quality of the thumbnail version, from 1 to 100. Empty means 85."
+  - key: table:cms_media_type;field:thumbnailWidth
+    summary: "The largest width of the thumbnail version, in pixels. Empty keeps the built-in width."
+  - key: table:cms_menu;slot:help
+    summary: "A navigation menu of a site, for example the header menu or the footer menu."
+  - key: table:cms_menu;section:cms_menu_cms_menu_item_menuId
+    summary: "The entries of this menu, in their display order."
+  - key: table:cms_menu;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_menu;section:menu
+    summary: "The name of the menu, its address part, its kind, its site and whether it is in use."
+  - key: table:cms_menu;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_menu;field:description
+    summary: "What the menu is for."
+  - key: table:cms_menu;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_menu;field:isActive
+    summary: "Whether the menu is in use."
+  - key: table:cms_menu;field:menuType
+    summary: "The kind of menu, for example header or footer, as the website understands it."
+  - key: table:cms_menu;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_menu;field:name
+    summary: "The name of the menu."
+  - key: table:cms_menu;field:siteId
+    summary: "The site this menu belongs to."
+  - key: table:cms_menu;field:slug
+    summary: "The short name by which the website refers to this menu, for example header. It must be unique within its site."
+  - key: table:cms_menu_item;slot:help
+    summary: "One entry of a menu: a link or a route of the site. Entries are ordered and can be nested under another entry."
+  - key: table:cms_menu_item;section:cms_menu_item_cms_menu_item_parentId
+    summary: "The entries nested under this entry, in their display order."
+  - key: table:cms_menu_item;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_menu_item;section:display
+    summary: "How the entry looks: its icon, its style classes and a description."
+  - key: table:cms_menu_item;section:menuItem
+    summary: "The name of the entry, its menu, the entry it sits under, its kind, its place and whether it is in use."
+  - key: table:cms_menu_item;section:target
+    summary: "Where the entry leads: an outside address or a route of the site, and where it opens."
+  - key: table:cms_menu_item;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_menu_item;field:cssClasses
+    summary: "Style class names the website puts on this entry."
+  - key: table:cms_menu_item;field:description
+    summary: "A description of the entry."
+  - key: table:cms_menu_item;field:displayOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_menu_item;field:icon
+    summary: "The name of an icon shown with the entry."
+  - key: table:cms_menu_item;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_menu_item;field:isActive
+    summary: "Whether the entry is shown."
+  - key: table:cms_menu_item;field:itemType
+    summary: "The kind of entry, as the website understands it: a link to an address or a route of the site, for example."
+  - key: table:cms_menu_item;field:linkUrl
+    summary: "The address the entry leads to, for an entry that links outside the site."
+  - key: table:cms_menu_item;field:menuId
+    summary: "The menu this entry belongs to."
+  - key: table:cms_menu_item;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_menu_item;field:name
+    summary: "The text of the entry, as readers see it."
+  - key: table:cms_menu_item;field:parentId
+    summary: "The entry this entry is nested under. Empty for an entry at the top of the menu."
+  - key: table:cms_menu_item;field:routePath
+    summary: "The route of the site the entry leads to, for example /about-us."
+  - key: table:cms_menu_item;field:slug
+    summary: "A short name for the entry."
+  - key: table:cms_menu_item;field:target
+    summary: "Where the link opens: the same window or a new one."
+    content: |
+      Where the link opens: `_self` for the same window, `_blank` for a new one.
+  - key: table:cms_page;slot:help
+    summary: "A page of a site. A page is made of ordered sections and can sit under a parent page."
+  - key: table:cms_page;section:cms_page_cms_page_parentPageId
+    summary: "The pages that sit under this page, in their order."
+  - key: table:cms_page;section:cms_page_cms_page_section_pageId
+    summary: "The sections this page is made of, in their order."
+  - key: table:cms_page;section:content
+    summary: "The text of the page itself. Its sections are listed separately."
+  - key: table:cms_page;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_page;section:page
+    summary: "What the page is: its title, name, address part, site, kind and template, and whether and when it is published."
+  - key: table:cms_page;section:seo
+    summary: "What search engines and link previews are told about the page: its description, keywords and preview image."
+  - key: table:cms_page;section:structure
+    summary: "Where the page sits: its parent page and its place among the pages beside it."
+  - key: table:cms_page;field:content
+    summary: "The text of the page itself."
+  - key: table:cms_page;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_page;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_page;field:isPublished
+    summary: "Whether the page is published. A page that is not published is a draft."
+  - key: table:cms_page;field:metaDescription
+    summary: "The short description of the page that search engines show."
+  - key: table:cms_page;field:metaKeywords
+    summary: "Keywords for the page, separated by commas."
+  - key: table:cms_page;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_page;field:name
+    summary: "A name for the page, for the people who maintain it."
+  - key: table:cms_page;field:ogImage
+    summary: "The address of the picture shown when the page is shared as a link."
+  - key: table:cms_page;field:pageTypeId
+    summary: "The kind of page."
+  - key: table:cms_page;field:parentPageId
+    summary: "The page this page sits under. Empty for a page at the top of the site."
+  - key: table:cms_page;field:publishDate
+    summary: "When the page is, or was, published."
+  - key: table:cms_page;field:siteId
+    summary: "The site this page belongs to."
+  - key: table:cms_page;field:slug
+    summary: "The part of the address that names this page, for example about-us."
+    content: |
+      The part of the address that names this page, for example about-us. It must be unique within its site and under its parent page.
+  - key: table:cms_page;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_page;field:template
+    summary: "The name of the layout the website uses to show this page."
+  - key: table:cms_page;field:title
+    summary: "The title of the page, as readers see it."
+  - key: table:cms_page_section;slot:help
+    summary: "One section of a page. Sections are shown in their order; what a section holds is read according to its kind."
+  - key: table:cms_page_section;section:content
+    summary: "What the section holds. How it is read depends on the kind of section."
+  - key: table:cms_page_section;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_page_section;section:pageSection
+    summary: "The name of the section, its page, its kind, its place on the page and its styling."
+  - key: table:cms_page_section;field:content
+    summary: "What the section holds. How it is read depends on the kind of section."
+  - key: table:cms_page_section;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_page_section;field:cssClassName
+    summary: "A style class name the website puts on this section."
+  - key: table:cms_page_section;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_page_section;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_page_section;field:name
+    summary: "A name for the section, for the people who maintain it."
+  - key: table:cms_page_section;field:pageId
+    summary: "The page this section belongs to."
+  - key: table:cms_page_section;field:sectionTypeId
+    summary: "The kind of section, which decides how its content is shown."
+  - key: table:cms_page_section;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_page_section_type;slot:help
+    summary: "A kind of page section. The website shows a section according to the code of its kind. Reference data."
+  - key: table:cms_page_section_type;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_page_section_type;section:pageSectionType
+    summary: "The name and code of this kind of section, and whether and where it is offered."
+  - key: table:cms_page_section_type;field:code
+    summary: "The code the website uses to decide how to show a section of this kind. It must be unique."
+  - key: table:cms_page_section_type;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_page_section_type;field:description
+    summary: "What this kind of section is for."
+  - key: table:cms_page_section_type;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_page_section_type;field:isActive
+    summary: "Whether this kind of section is offered."
+  - key: table:cms_page_section_type;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_page_section_type;field:name
+    summary: "The name of this kind of section. It must be unique."
+  - key: table:cms_page_section_type;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_page_type;slot:help
+    summary: "A kind of page. Reference data."
+  - key: table:cms_page_type;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_page_type;section:pageType
+    summary: "The name and code of this kind of page, and whether and where it is offered."
+  - key: table:cms_page_type;field:code
+    summary: "A short code for this kind of page. It must be unique."
+  - key: table:cms_page_type;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_page_type;field:description
+    summary: "What this kind of page is for."
+  - key: table:cms_page_type;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_page_type;field:isActive
+    summary: "Whether this kind of page is offered."
+  - key: table:cms_page_type;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_page_type;field:name
+    summary: "The name of this kind of page. It must be unique."
+  - key: table:cms_page_type;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_photo;slot:help
+    summary: "A photo in an album: its title and text, its image in several sizes, what the file is, and the data the camera recorded."
+  - key: table:cms_photo;section:cms_photo_cms_photo_tag_int_photoId
+    summary: "The tags on this photo."
+  - key: table:cms_photo;section:content
+    summary: "A description of the photo, its score, and whether it is a favourite or the album's cover."
+  - key: table:cms_photo;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_photo;section:exif
+    summary: "What the camera recorded when the photo was taken: date, camera, lens, exposure and position."
+  - key: table:cms_photo;section:file
+    summary: "What the file is: its name, type, size and dimensions."
+    content: |
+      What the file is: its name, type, size and dimensions. The values a person cannot change are filled in when a file is stored by an upload.
+  - key: table:cms_photo;section:photo
+    summary: "The photo itself: its title, album, file, caption, publication and place in the album."
+    content: |
+      The title of the photo, its address part, its album, its file in the media library, a caption, whether and when it is published, and its place in the album.
+  - key: table:cms_photo;section:renditions
+    summary: "The addresses of the photo in its original size and in its smaller versions."
+  - key: table:cms_photo;field:caption
+    summary: "A line of text shown with the image."
+  - key: table:cms_photo;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_photo;field:description
+    summary: "What the photo shows."
+  - key: table:cms_photo;field:exifAperture
+    summary: "The aperture, for example f/2.8."
+  - key: table:cms_photo;field:exifCameraMake
+    summary: "The maker of the camera."
+  - key: table:cms_photo;field:exifCameraModel
+    summary: "The model of the camera."
+  - key: table:cms_photo;field:exifDateTaken
+    summary: "When the photo was taken, according to the camera."
+  - key: table:cms_photo;field:exifFlash
+    summary: "Whether and how the flash fired."
+  - key: table:cms_photo;field:exifFocalLength
+    summary: "The focal length, for example 35mm."
+  - key: table:cms_photo;field:exifGpsLatitude
+    summary: "The latitude at which the photo was taken, in degrees. Leave it empty to publish no position."
+  - key: table:cms_photo;field:exifGpsLongitude
+    summary: "The longitude at which the photo was taken, in degrees. Leave it empty to publish no position."
+  - key: table:cms_photo;field:exifIso
+    summary: "The ISO sensitivity."
+  - key: table:cms_photo;field:exifLensModel
+    summary: "The lens the photo was taken with."
+  - key: table:cms_photo;field:exifShutterSpeed
+    summary: "The shutter speed, for example 1/250."
+  - key: table:cms_photo;field:exifWhiteBalance
+    summary: "The white balance setting."
+  - key: table:cms_photo;field:fileSize
+    summary: "The size of the file in bytes."
+  - key: table:cms_photo;field:galleryUrl
+    summary: "The address of the medium version of the image, used on pages."
+  - key: table:cms_photo;field:height
+    summary: "The height in pixels."
+  - key: table:cms_photo;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_photo;field:isAlbumCover
+    summary: "Whether this photo is the cover of its album."
+  - key: table:cms_photo;field:isFavorite
+    summary: "Whether the photo is marked as a favourite."
+  - key: table:cms_photo;field:isPublished
+    summary: "Whether the website shows this record. A new record starts unpublished."
+  - key: table:cms_photo;field:mediaId
+    summary: "The photo's file in the media library."
+  - key: table:cms_photo;field:mimeType
+    summary: "The type of the file, for example image/jpeg. A preview is shown for images."
+  - key: table:cms_photo;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_photo;field:originalFilename
+    summary: "The name the file had when it was uploaded."
+  - key: table:cms_photo;field:originalUrl
+    summary: "The address of the photo in its original size."
+  - key: table:cms_photo;field:photoAlbumId
+    summary: "The album this photo is in."
+  - key: table:cms_photo;field:publishDate
+    summary: "When the record was published, or is to be."
+  - key: table:cms_photo;field:score
+    summary: "A rating of the photo. Higher is better; what the numbers mean is up to the site."
+  - key: table:cms_photo;field:slideshowUrl
+    summary: "The address of the large version of the image, used full screen."
+  - key: table:cms_photo;field:slug
+    summary: "The part of a public address that names this photo. It must be unique within its album."
+  - key: table:cms_photo;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_photo;field:storageKey
+    summary: "Where the file is kept in storage. Filled in when a file is stored by an upload."
+  - key: table:cms_photo;field:thumbnailUrl
+    summary: "The address of the small version of the image, used in lists."
+  - key: table:cms_photo;field:title
+    summary: "The title readers see."
+  - key: table:cms_photo;field:width
+    summary: "The width in pixels."
+  - key: table:cms_photo_album;slot:help
+    summary: "An album of photos of a site. An album can sit in a folder, and can belong to a project or to a project update."
+  - key: table:cms_photo_album;section:album
+    summary: "The album itself: its names, site, folder, project, publication and place in lists."
+    content: |
+      The names of the album, its address part, its site and folder, the project or update it belongs to, whether and when it is published, and its place in lists.
+  - key: table:cms_photo_album;section:cms_photo_album_cms_photo_photoAlbumId
+    summary: "The photos of this album, in their order."
+  - key: table:cms_photo_album;section:content
+    summary: "The title and description of the album and its cover."
+  - key: table:cms_photo_album;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_photo_album;section:location
+    summary: "Where the photos were taken."
+  - key: table:cms_photo_album;section:seo
+    summary: "What search engines and link previews are offered for the album."
+  - key: table:cms_photo_album;section:shoot
+    summary: "When the photos were taken, with which camera and lens, and in what weather."
+  - key: table:cms_photo_album;field:albumDate
+    summary: "When the photos were taken, or when the shoot started."
+  - key: table:cms_photo_album;field:albumEndDate
+    summary: "When the shoot ended, for one that took more than a day."
+  - key: table:cms_photo_album;field:coverImageUrl
+    summary: "The address of the album's cover image."
+  - key: table:cms_photo_album;field:coverPhotoId
+    summary: "The photo that is the album's cover."
+  - key: table:cms_photo_album;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_photo_album;field:description
+    summary: "What the album shows."
+  - key: table:cms_photo_album;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_photo_album;field:isPublished
+    summary: "Whether the website shows this record. A new record starts unpublished."
+  - key: table:cms_photo_album;field:location
+    summary: "Where the photos were taken, as readers see it."
+  - key: table:cms_photo_album;field:locationLatitude
+    summary: "The latitude of the place, in degrees."
+  - key: table:cms_photo_album;field:locationLongitude
+    summary: "The longitude of the place, in degrees."
+  - key: table:cms_photo_album;field:metaDescription
+    summary: "The short description offered to search engines and link previews."
+  - key: table:cms_photo_album;field:metaTitle
+    summary: "The title offered to search engines and link previews. Empty means the record's own title is used."
+  - key: table:cms_photo_album;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_photo_album;field:name
+    summary: "A name for the record, for the people who maintain it."
+  - key: table:cms_photo_album;field:photoAlbumFolderId
+    summary: "The folder this album is in. Empty for an album that is in no folder."
+  - key: table:cms_photo_album;field:primaryCamera
+    summary: "The camera most of the photos were taken with."
+  - key: table:cms_photo_album;field:primaryLens
+    summary: "The lens most of the photos were taken with."
+  - key: table:cms_photo_album;field:projectId
+    summary: "The project this album belongs to, if any."
+  - key: table:cms_photo_album;field:projectUpdateId
+    summary: "The project update this album belongs to, if any."
+  - key: table:cms_photo_album;field:publishDate
+    summary: "When the record was published, or is to be."
+  - key: table:cms_photo_album;field:shortName
+    summary: "A short name for the album. It must be unique within its site."
+  - key: table:cms_photo_album;field:siteId
+    summary: "The site this record belongs to."
+  - key: table:cms_photo_album;field:slug
+    summary: "The part of a public address that names this album. It must be unique within its site."
+  - key: table:cms_photo_album;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_photo_album;field:title
+    summary: "The title readers see."
+  - key: table:cms_photo_album;field:weather
+    summary: "The weather during the shoot."
+  - key: table:cms_photo_album_folder;slot:help
+    summary: "A folder of photo albums of a site. Folders can sit inside other folders."
+  - key: table:cms_photo_album_folder;section:cms_photo_album_folder_cms_photo_album_folder_parentId
+    summary: "The folders inside this folder, in their order."
+  - key: table:cms_photo_album_folder;section:cms_photo_album_folder_cms_photo_album_photoAlbumFolderId
+    summary: "The albums in this folder, in their order."
+  - key: table:cms_photo_album_folder;section:content
+    summary: "A description of the folder and the image shown for it."
+  - key: table:cms_photo_album_folder;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_photo_album_folder;section:folder
+    summary: "The folder itself: its name, site, parent folder, publication and place in lists."
+    content: |
+      The name of the folder, its address part, its site, the folder it sits in, whether it is published and its place in lists.
+  - key: table:cms_photo_album_folder;section:seo
+    summary: "What search engines and link previews are offered for the folder."
+  - key: table:cms_photo_album_folder;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_photo_album_folder;field:description
+    summary: "What this record is, in a sentence or two."
+  - key: table:cms_photo_album_folder;field:folderImageUrl
+    summary: "The address of the image shown for the folder."
+  - key: table:cms_photo_album_folder;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_photo_album_folder;field:isPublished
+    summary: "Whether the website shows this record. A new record starts unpublished."
+  - key: table:cms_photo_album_folder;field:metaDescription
+    summary: "The short description offered to search engines and link previews."
+  - key: table:cms_photo_album_folder;field:metaTitle
+    summary: "The title offered to search engines and link previews. Empty means the record's own title is used."
+  - key: table:cms_photo_album_folder;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_photo_album_folder;field:name
+    summary: "The name of the folder as readers see it."
+  - key: table:cms_photo_album_folder;field:parentId
+    summary: "The folder this folder sits in. Empty for a folder at the top."
+  - key: table:cms_photo_album_folder;field:siteId
+    summary: "The site this record belongs to."
+  - key: table:cms_photo_album_folder;field:slug
+    summary: "The part of a public address that names this folder. It must be unique within its site."
+  - key: table:cms_photo_album_folder;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_photo_tag;slot:help
+    summary: "A tag for photos. Photos carry it, and readers find photos by it."
+  - key: table:cms_photo_tag;section:cms_photo_tag_cms_photo_tag_int_photoTagId
+    summary: "The photos that carry this tag."
+  - key: table:cms_photo_tag;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_photo_tag;section:tag
+    summary: "The name of the tag, its address part and a description."
+  - key: table:cms_photo_tag;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_photo_tag;field:description
+    summary: "What the tag is used for."
+  - key: table:cms_photo_tag;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_photo_tag;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_photo_tag;field:name
+    summary: "The tag as readers see it. It must be unique."
+  - key: table:cms_photo_tag;field:slug
+    summary: "The part of a public address that names this tag. It must be unique."
+  - key: table:cms_photo_tag_int;slot:help
+    summary: "One tag on one photo."
+  - key: table:cms_photo_tag_int;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_photo_tag_int;section:photoTag
+    summary: "The photo and the tag it carries."
+  - key: table:cms_photo_tag_int;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_photo_tag_int;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_photo_tag_int;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_photo_tag_int;field:photoId
+    summary: "The photo that carries the tag."
+  - key: table:cms_photo_tag_int;field:photoTagId
+    summary: "The tag."
+  - key: table:cms_project;slot:help
+    summary: "A project of a site: its text, its state, its links, its image and its dates."
+  - key: table:cms_project;section:cms_project_cms_blog_post_version_projectId
+    summary: "Versions of this project's text written for other channels, such as LinkedIn."
+  - key: table:cms_project;section:cms_project_cms_photo_album_projectId
+    summary: "The photo albums that belong to this project."
+  - key: table:cms_project;section:cms_project_cms_project_update_projectId
+    summary: "The dated updates on this project."
+  - key: table:cms_project;section:content
+    summary: "A description of the project and the text of its page."
+  - key: table:cms_project;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_project;section:featured
+    summary: "The image shown with the project, its text, and the point that stays in view when it is cropped."
+    content: |
+      The image shown with the project, the text that goes with it, and the point of the image that stays in view when it is cropped.
+  - key: table:cms_project;section:links
+    summary: "Where the project can be found: its source and where it runs."
+  - key: table:cms_project;section:project
+    summary: "The project itself: its title and names, site, category, state, publication and place in lists."
+    content: |
+      The title and names of the project, its address part, its site and category, its state, whether and when it is published, and its place in lists.
+  - key: table:cms_project;section:projectDates
+    summary: "When the project started and when it ended."
+  - key: table:cms_project;field:categoryId
+    summary: "The category this project is in."
+  - key: table:cms_project;field:content
+    summary: "The text of the project's page."
+  - key: table:cms_project;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_project;field:description
+    summary: "What the project is, in a few sentences."
+  - key: table:cms_project;field:endDate
+    summary: "When the project ended. Empty for a project that is still going."
+  - key: table:cms_project;field:featuredImage
+    summary: "The address of the image shown with this record."
+  - key: table:cms_project;field:featuredMediaId
+    summary: "The image from the media library that is shown with this record."
+  - key: table:cms_project;field:githubUrl
+    summary: "The address of the project's source, for a project that has one."
+  - key: table:cms_project;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_project;field:imageAlt
+    summary: "A description of the image for people who cannot see it."
+  - key: table:cms_project;field:imageCaption
+    summary: "A line of text shown with the image."
+  - key: table:cms_project;field:imageFocalX
+    summary: "The point of the image that stays in view when it is cropped, from the left edge in percent. 50 is the middle."
+  - key: table:cms_project;field:imageFocalY
+    summary: "The point of the image that stays in view when it is cropped, from the top edge in percent. 50 is the middle."
+  - key: table:cms_project;field:isFeatured
+    summary: "Whether the project is put forward, for example on a home page."
+  - key: table:cms_project;field:isPublished
+    summary: "Whether the website shows this record. A new record starts unpublished."
+  - key: table:cms_project;field:liveUrl
+    summary: "The address at which the project runs or can be seen."
+  - key: table:cms_project;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_project;field:name
+    summary: "A name for the record, for the people who maintain it."
+  - key: table:cms_project;field:projectStatus
+    summary: "The state of the project: planned, in progress, active or archived."
+  - key: table:cms_project;field:publishDate
+    summary: "When the record was published, or is to be."
+  - key: table:cms_project;field:shortName
+    summary: "A short name for the project."
+  - key: table:cms_project;field:siteId
+    summary: "The site this record belongs to."
+  - key: table:cms_project;field:slug
+    summary: "The part of a public address that names this project. It must be unique within its site."
+  - key: table:cms_project;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_project;field:startDate
+    summary: "When the project started."
+  - key: table:cms_project;field:title
+    summary: "The title readers see."
+  - key: table:cms_project_category;slot:help
+    summary: "A group of projects of a site, with its own title, text and image."
+  - key: table:cms_project_category;section:cms_project_category_cms_project_categoryId
+    summary: "The projects in this category, in their order."
+  - key: table:cms_project_category;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_project_category;section:featured
+    summary: "The image shown with the category."
+  - key: table:cms_project_category;section:projectCategory
+    summary: "The title and name of the category, its address part, its site, its place in lists and whether it is published."
+  - key: table:cms_project_category;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_project_category;field:description
+    summary: "What the projects in this category have in common."
+  - key: table:cms_project_category;field:featuredImage
+    summary: "The address of the image shown with this record."
+  - key: table:cms_project_category;field:featuredMediaId
+    summary: "The image from the media library that is shown with this record."
+  - key: table:cms_project_category;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_project_category;field:isPublished
+    summary: "Whether the website shows this record. A new record starts unpublished."
+  - key: table:cms_project_category;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_project_category;field:name
+    summary: "A name for the category, for the people who maintain it."
+  - key: table:cms_project_category;field:section
+    summary: "A grouping code the site chooses for its categories, for example an area of the site. Optional."
+  - key: table:cms_project_category;field:siteId
+    summary: "The site this record belongs to."
+  - key: table:cms_project_category;field:slug
+    summary: "The part of a public address that names this category. It must be unique within its site."
+  - key: table:cms_project_category;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_project_category;field:title
+    summary: "The title readers see."
+  - key: table:cms_project_update;slot:help
+    summary: "A dated update on a project: what happened, with its own text and image."
+  - key: table:cms_project_update;section:cms_project_update_cms_blog_post_version_projectUpdateId
+    summary: "Versions of this update written for other channels, such as LinkedIn."
+  - key: table:cms_project_update;section:cms_project_update_cms_photo_album_projectUpdateId
+    summary: "The photo albums that belong to this update."
+  - key: table:cms_project_update;section:content
+    summary: "A short summary and the text of the update."
+  - key: table:cms_project_update;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_project_update;section:featured
+    summary: "The image shown with the update."
+  - key: table:cms_project_update;section:projectUpdate
+    summary: "The update itself: its title, project, date, publication and place in lists."
+    content: |
+      The title of the update, its address part, its project, its date, whether and when it is published, and its place in lists.
+  - key: table:cms_project_update;field:content
+    summary: "The text of the update."
+  - key: table:cms_project_update;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_project_update;field:excerpt
+    summary: "A short summary, shown in lists and previews."
+  - key: table:cms_project_update;field:featuredImage
+    summary: "The address of the image shown with this record."
+  - key: table:cms_project_update;field:featuredMediaId
+    summary: "The image from the media library that is shown with this record."
+  - key: table:cms_project_update;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_project_update;field:isPublished
+    summary: "Whether the website shows this record. A new record starts unpublished."
+  - key: table:cms_project_update;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_project_update;field:projectId
+    summary: "The project this update is about."
+  - key: table:cms_project_update;field:publishDate
+    summary: "When the record was published, or is to be."
+  - key: table:cms_project_update;field:slug
+    summary: "The part of a public address that names this update. It must be unique within its project."
+  - key: table:cms_project_update;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_project_update;field:title
+    summary: "The title readers see."
+  - key: table:cms_project_update;field:updateDate
+    summary: "The date the update is about. Updates are shown in the order of this date."
+  - key: table:cms_redirect;slot:help
+    summary: "A redirect of a public address: a request whose path matches the source path is sent to the target path."
+  - key: table:cms_redirect;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_redirect;section:matching
+    summary: "How the source path is compared, which redirect wins, and whether and until when it applies."
+    content: |
+      How the source path is compared with a request, which redirect wins when several match, and whether and until when this one applies.
+  - key: table:cms_redirect;section:redirect
+    summary: "What is redirected where: the source path, the target path, the kind of redirect and the site."
+  - key: table:cms_redirect;section:usage
+    summary: "How often this redirect has been followed and when it last was. Kept by the website that serves the redirects."
+  - key: table:cms_redirect;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_redirect;field:description
+    summary: "Why the redirect exists."
+  - key: table:cms_redirect;field:expiryDate
+    summary: "A moment after which the redirect no longer applies. Empty means it does not expire."
+  - key: table:cms_redirect;field:hitCount
+    summary: "How many times the redirect has been followed. It cannot be edited."
+  - key: table:cms_redirect;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_redirect;field:isActive
+    summary: "Whether the redirect applies. Turn it off to stop a redirect without deleting it."
+  - key: table:cms_redirect;field:lastHitDate
+    summary: "When the redirect was last followed. It cannot be edited."
+  - key: table:cms_redirect;field:matchType
+    summary: "How the source path is compared with a requested path: the exact path, a path prefix, or a regular expression."
+  - key: table:cms_redirect;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_redirect;field:name
+    summary: "A name for the redirect, for the people who maintain it."
+  - key: table:cms_redirect;field:preserveQueryParams
+    summary: "Whether the query parameters of the request are carried over to the target."
+  - key: table:cms_redirect;field:priority
+    summary: "Which redirect is used when more than one matches a request."
+  - key: table:cms_redirect;field:redirectTypeId
+    summary: "The kind of redirect, which sets the HTTP status that is answered (301 permanent or 302 temporary, for example)."
+  - key: table:cms_redirect;field:siteId
+    summary: "The site this redirect belongs to."
+  - key: table:cms_redirect;field:sourcePath
+    summary: "The path that is redirected, for example /old-page. How it is compared with a request is set by Match Type."
+  - key: table:cms_redirect;field:targetPath
+    summary: "Where the request is sent."
+  - key: table:cms_redirect_type;slot:help
+    summary: "A kind of redirect and the HTTP status it answers with, for example 301 and 302. Reference data."
+  - key: table:cms_redirect_type;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_redirect_type;section:redirectType
+    summary: "The name and code of this kind of redirect, its HTTP status, and whether and where it is offered."
+  - key: table:cms_redirect_type;field:code
+    summary: "A short code for this kind of redirect. It must be unique."
+  - key: table:cms_redirect_type;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_redirect_type;field:description
+    summary: "What this kind of redirect is for."
+  - key: table:cms_redirect_type;field:httpStatusCode
+    summary: "The HTTP status a redirect of this kind answers with, for example 301 or 302."
+  - key: table:cms_redirect_type;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_redirect_type;field:isActive
+    summary: "Whether this kind of redirect is offered."
+  - key: table:cms_redirect_type;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_redirect_type;field:name
+    summary: "The name of this kind of redirect."
+  - key: table:cms_redirect_type;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: table:cms_site;slot:help
+    summary: "A website. Every page, menu, redirect and snippet belongs to one site."
+  - key: table:cms_site;section:cms_site_cms_domain_siteId
+    summary: "The host names of this site. One of them is the primary one."
+  - key: table:cms_site;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_site;section:site
+    summary: "The name of the site, its short name and a description."
+  - key: table:cms_site;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_site;field:description
+    summary: "What the site is, for the people who maintain it."
+  - key: table:cms_site;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_site;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_site;field:name
+    summary: "The name of the site. It must be unique."
+  - key: table:cms_site;field:shortName
+    summary: "A short name for the site, for places where the full name does not fit."
+  - key: table:cms_snippet;slot:help
+    summary: "A reusable block of content of a site, referred to by its short name."
+  - key: table:cms_snippet;section:content
+    summary: "The content of the snippet."
+  - key: table:cms_snippet;section:dates
+    summary: "When the record was created and when it was last changed."
+  - key: table:cms_snippet;section:snippet
+    summary: "The name and short name of the snippet, its site, whether it is in use, its order and its styling."
+  - key: table:cms_snippet;field:content
+    summary: "The content of the snippet."
+  - key: table:cms_snippet;field:createDate
+    summary: "When the record was created."
+  - key: table:cms_snippet;field:cssClassName
+    summary: "A style class name the website puts on this snippet."
+  - key: table:cms_snippet;field:id
+    summary: "System-assigned record identifier."
+  - key: table:cms_snippet;field:isActive
+    summary: "Whether the snippet is in use."
+  - key: table:cms_snippet;field:modifyDate
+    summary: "When the record was last changed."
+  - key: table:cms_snippet;field:name
+    summary: "A name for the snippet, for the people who maintain it."
+  - key: table:cms_snippet;field:shortName
+    summary: "The short name by which the website refers to this snippet. It must be unique within its site."
+  - key: table:cms_snippet;field:siteId
+    summary: "The site this snippet belongs to."
+  - key: table:cms_snippet;field:sortOrder
+    summary: "A number that puts records in order: lower numbers come first."
+  - key: possibleValueSource:cms_author;slot:help
+    summary: "An author of posts."
+  - key: possibleValueSource:cms_blog;slot:help
+    summary: "A blog."
+  - key: possibleValueSource:cms_blog_post;slot:help
+    summary: "A blog post."
+  - key: possibleValueSource:cms_blog_post_media;slot:help
+    summary: "A media file of a post."
+  - key: possibleValueSource:cms_blog_post_tag_int;slot:help
+    summary: "A tag on a post."
+  - key: possibleValueSource:cms_blog_post_version;slot:help
+    summary: "A related version of a piece of content."
+  - key: possibleValueSource:cms_blog_tag;slot:help
+    summary: "A tag of a blog."
+  - key: possibleValueSource:cms_blog_type;slot:help
+    summary: "A kind of blog."
+  - key: possibleValueSource:cms_content_channel;slot:help
+    summary: "Where a related version of a piece of content is meant to be published."
+    content: |
+      Where a related version of a piece of content is meant to be published: the website, LinkedIn, Medium, Facebook or somewhere else.
+  - key: possibleValueSource:cms_content_format;slot:help
+    summary: "The format the text of a related version is written in: Markdown or plain text."
+  - key: possibleValueSource:cms_content_version_status;slot:help
+    summary: "How far a related version has got: draft, ready, published externally or archived."
+  - key: possibleValueSource:cms_domain;slot:help
+    summary: "A host name of a site."
+  - key: possibleValueSource:cms_media;slot:help
+    summary: "A file in the media library."
+  - key: possibleValueSource:cms_media_cache_class;slot:help
+    summary: "How long browsers and content delivery networks may keep files of a media type: immutable (a year) or mutable (a day)."
+  - key: possibleValueSource:cms_media_rendition_format;slot:help
+    summary: "The image format a generated version of an image is written in: JPEG, PNG or WebP."
+  - key: possibleValueSource:cms_media_type;slot:help
+    summary: "A kind of media file."
+  - key: possibleValueSource:cms_menu;slot:help
+    summary: "A navigation menu."
+  - key: possibleValueSource:cms_menu_item;slot:help
+    summary: "An entry of a menu."
+  - key: possibleValueSource:cms_page;slot:help
+    summary: "A page of a site."
+  - key: possibleValueSource:cms_page_section;slot:help
+    summary: "A section of a page."
+  - key: possibleValueSource:cms_page_section_type;slot:help
+    summary: "A kind of page section."
+  - key: possibleValueSource:cms_page_type;slot:help
+    summary: "A kind of page."
+  - key: possibleValueSource:cms_photo;slot:help
+    summary: "A photo."
+  - key: possibleValueSource:cms_photo_album;slot:help
+    summary: "A photo album."
+  - key: possibleValueSource:cms_photo_album_folder;slot:help
+    summary: "A folder of photo albums."
+  - key: possibleValueSource:cms_photo_tag;slot:help
+    summary: "A tag for photos."
+  - key: possibleValueSource:cms_photo_tag_int;slot:help
+    summary: "A tag on a photo."
+  - key: possibleValueSource:cms_project;slot:help
+    summary: "A project."
+  - key: possibleValueSource:cms_project_category;slot:help
+    summary: "A category of projects."
+  - key: possibleValueSource:cms_project_status;slot:help
+    summary: "The state of a project: planned, in progress, active or archived."
+  - key: possibleValueSource:cms_project_update;slot:help
+    summary: "An update on a project."
+  - key: possibleValueSource:cms_redirect;slot:help
+    summary: "A redirect of a public address."
+  - key: possibleValueSource:cms_redirect_match_type;slot:help
+    summary: "How the source path of a redirect is compared with a requested path."
+    content: |
+      How the source path of a redirect is compared with a requested path: the exact path, a path prefix, or a regular expression.
+  - key: possibleValueSource:cms_redirect_type;slot:help
+    summary: "A kind of redirect."
+  - key: possibleValueSource:cms_site;slot:help
+    summary: "A website."
+  - key: possibleValueSource:cms_snippet;slot:help
+    summary: "A reusable block of content."
