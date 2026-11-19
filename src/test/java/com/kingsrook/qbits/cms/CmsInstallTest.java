@@ -139,9 +139,8 @@ class CmsInstallTest
 
    /*******************************************************************************
     ** Running the changelog again changes nothing, the migration history
-    ** included: a host whose migrations must be repeatable can include it. An
-    ** install recorded by the earlier version, whose guard ran on every
-    ** migration, migrates on without complaint.
+    ** included: a host whose migrations must be repeatable can include it.
+    ** (An install of the first release migrating on: CmsChangelogReleasedTest.)
     *******************************************************************************/
    @Test
    void testRerunIsNoop() throws Exception
@@ -152,14 +151,6 @@ class CmsInstallTest
       CmsTestSupport.migrate(backend, Map.of());
       assertThat(history(backend)).as("the migration history after a second run").isEqualTo(history);
       assertThat(history).hasSizeGreaterThan(40).anyMatch(row -> row.startsWith("1.0.0-guard-existing-tables|"));
-
-      try(Connection connection = ConnectionManager.getConnection(backend); Statement statement = connection.createStatement())
-      {
-         statement.execute("UPDATE DATABASECHANGELOG SET MD5SUM = '9:00000000000000000000000000000000', EXECTYPE = 'RERAN' WHERE ID = '1.0.0-guard-existing-tables'");
-      }
-      List<String> earlier = history(backend);
-      CmsTestSupport.migrate(backend, Map.of());
-      assertThat(history(backend)).as("the history of an install the earlier version recorded").isEqualTo(earlier);
 
       QInstance     qInstance = CmsTestSupport.blankInstance(backend);
       CmsQBitConfig config    = new CmsQBitConfig().withBackendName(CmsTestSupport.BACKEND);
