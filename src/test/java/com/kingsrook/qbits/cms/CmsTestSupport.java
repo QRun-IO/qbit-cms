@@ -93,9 +93,19 @@ public final class CmsTestSupport
     *******************************************************************************/
    public static void migrate(RDBMSBackendMetaData backend, Map<String, String> properties) throws Exception
    {
+      migrate(backend, CmsQBitConfig.CHANGELOG, properties);
+   }
+
+
+
+   /*******************************************************************************
+    ** Run a changelog of the classpath (a released one, for upgrade tests).
+    *******************************************************************************/
+   public static void migrate(RDBMSBackendMetaData backend, String changelog, Map<String, String> properties) throws Exception
+   {
       Connection connection = ConnectionManager.getConnection(backend);
       Database   database   = DatabaseFactory.getInstance().findCorrectDatabaseImplementation(new JdbcConnection(connection));
-      try(Liquibase liquibase = new Liquibase(CmsQBitConfig.CHANGELOG, new ClassLoaderResourceAccessor(), database))
+      try(Liquibase liquibase = new Liquibase(changelog, new ClassLoaderResourceAccessor(), database))
       {
          properties.forEach(liquibase::setChangeLogParameter);
          liquibase.update(new Contexts(), new LabelExpression());
