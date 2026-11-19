@@ -6,7 +6,9 @@
 #   cms.tablePrefix  table name prefix, must equal CmsQBitConfig.tableNamePrefix (default cms_)
 #   cms.features     comma-separated CmsFeature names to install (default: all)
 #   cms.seedReferenceData  insert the generic redirect, page and section types (default true)
-# Changesets are only ever appended; released changesets never change.
+# Changesets are only ever appended; released changesets never change (CmsChangelogReleasedTest holds the build to
+# it). One exception is recorded: 0.1.0-RC.3 took runAlways off 1.0.0-guard-existing-tables; its changes, and so
+# its checksum, are what they were.
 databaseChangeLog:
   - property: { name: cms.tablePrefix, value: cms_ }
   - property: { name: cms.features, value: "CORE,MEDIA,BLOG,PROJECTS,PHOTOS,PUBLISHING,STREAM" }
@@ -16,12 +18,12 @@ databaseChangeLog:
   # changelog (a name collision): choose another cms.tablePrefix.
   # It runs once, before the tables are created. Up to 0.1.0-RC.2 it ran on every migration (runAlways), which made
   # every run rewrite its row in DATABASECHANGELOG: a second migration was never a no-op and a rollback by count
-  # began with this changeset. An install that already ran it keeps its row; validCheckSum accepts what it recorded.
+  # began with this changeset. An install that already ran it keeps its row: the changes below are unchanged, so the
+  # checksum it recorded is still this changeset's, and nothing is waived.
   - changeSet:
       id: 1.0.0-guard-existing-tables
       author: qbit-cms
       logicalFilePath: qbit-cms/changelog
-      validCheckSum: ANY
       preConditions:
         - onFail: HALT
         - onFailMessage: "A table named ${cms.tablePrefix}<name> exists but was not created by qbit-cms; set a different cms.tablePrefix"
