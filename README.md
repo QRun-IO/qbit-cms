@@ -1,5 +1,7 @@
 # QBit CMS
 
+**Local candidate** 0.2.0-RC.1 uses Java 21 and QQQ 4.3.0-RC.1 through `qbit-build-parent` 3.0.0-RC.1. Install the candidate locally before using it. Publication is disabled for this build.
+
 [![License](https://img.shields.io/badge/license-Apache%202.0-green.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![Java](https://img.shields.io/badge/java-21+-blue.svg)](https://adoptium.net/)
 
@@ -12,13 +14,13 @@ The CMS is extracted from the kof22 website, which runs it in production. Its da
 ## Requirements
 
 - Java 21.
-- QQQ 4.1 (built against `4.1.0-RC.4`) with an RDBMS backend: PostgreSQL 14+ in production, H2 for tests.
+- QQQ 4.3.0-RC.1 with an RDBMS backend: PostgreSQL 14+ in production, H2 for tests.
 - QQQ Next UI 1.0 (`1.0.0-RC.14` or later). Material is not supported.
 - Liquibase in your migration pipeline (or the reference DDL in `docs/ddl/postgres.sql`).
 
 ## Install
 
-1. **Add the dependency** `com.kingsrook.qbits:qbit-cms` (once released).
+1. **Add the dependency** `com.kingsrook.qbits:qbit-cms:0.2.0-RC.1`.
 2. **Run the schema.** Put the qbit jar on your Liquibase classpath and include its changelog. Set its properties *before* the include (the first definition wins):
 
    ```yaml
@@ -132,3 +134,12 @@ Always use the Maven wrapper (Maven 3.9.11); Maven 3.10 cannot read the parent P
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## Build, install and use the QQQ 4.3 candidate
+
+Use Java 21. Make sure Maven can resolve QQQ 4.3.0-RC.1, qbit-build-parent 3.0.0-RC.1 and any required sibling QBits.
+Run `bash ./mvnw -B install` from the repository root to test and install the candidate locally.
+Add `com.kingsrook.qbits:qbit-cms:0.2.0-RC.1` to a test application. The entry point is `com.kingsrook.qbits.cms.CmsQBitProducer`.
+
+The release target is the Product tier of KofTwentyTwo standards 1.2.1. Certification is pending.
+See [contribution guidelines](CONTRIBUTING.md) and [security reporting and support](SECURITY.md).

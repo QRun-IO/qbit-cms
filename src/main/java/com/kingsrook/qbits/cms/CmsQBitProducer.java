@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,9 +22,12 @@
 package com.kingsrook.qbits.cms;
 
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Properties;
 import com.kingsrook.qbits.cms.metadata.CmsAppBuilder;
 import com.kingsrook.qbits.cms.metadata.CmsTableBuilder;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
@@ -65,13 +73,41 @@ public class CmsQBitProducer implements QBitMetaDataProducer<CmsQBitConfig>
 
    public static final String GROUP_ID    = "com.kingsrook.qbits";
    public static final String ARTIFACT_ID = "qbit-cms";
-   public static final String VERSION     = "0.1.0";
+   public static final String VERSION     = loadVersion();
 
    /** The qbit's own help: every app, home, table, section, field, child list and value list, under the default names. */
    public static final String HELP_BUNDLE = "help/qbit-cms.yaml";
 
    private CmsQBitConfig qBitConfig;
    private String        namespace;
+
+
+
+   /*******************************************************************************
+    ** Read the artifact version from the Maven-filtered properties resource.
+    *******************************************************************************/
+   private static String loadVersion()
+   {
+      try(InputStream inputStream = CmsQBitProducer.class.getClassLoader().getResourceAsStream("qbit-cms.properties"))
+      {
+         if(inputStream == null)
+         {
+            throw (new IllegalStateException("Missing qbit-cms.properties; build with Maven to generate the artifact version"));
+         }
+         Properties properties = new Properties();
+         properties.load(inputStream);
+         String version = properties.getProperty("version");
+         if(version == null || version.isBlank() || version.contains("${"))
+         {
+            throw (new IllegalStateException("Missing or unfiltered version in qbit-cms.properties; build with Maven"));
+         }
+         return (version);
+      }
+      catch(IOException e)
+      {
+         throw (new IllegalStateException("Could not read artifact version from qbit-cms.properties", e));
+      }
+   }
 
 
 

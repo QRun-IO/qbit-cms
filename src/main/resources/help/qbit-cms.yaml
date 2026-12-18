@@ -2,7 +2,7 @@
 # names (table prefix cms_, name prefix cms). CmsQBitProducer registers it when the host uses those names; a host with
 # its own prefixes writes its own. Keys are sorted by kind, then by name.
 bundle: qbit-cms
-version: 0.1.0
+version: ${project.version}
 layer: QBIT
 entries:
   - key: app:cms;slot:help

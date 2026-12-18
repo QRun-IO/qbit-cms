@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows Keep
 
 ## [Unreleased]
 
+### Changed
+- Build 0.2.0-RC.1 locally with QQQ 4.3.0-RC.1 and `qbit-build-parent` 3.0.0-RC.1. Keep publication disabled.
+- Use the Maven artifact version for both the runtime metadata and the packaged help bundle. Check both against the build version.
+
 ### Added
 - Repository scaffold: build, CI and repository standard files.
 - `CmsQBitProducer` and `CmsQBitConfig`: table prefix `cms_`, name prefix `cms`, permission base `cms`, namespaces for a second install, validation, and a collision check against names already on the instance.

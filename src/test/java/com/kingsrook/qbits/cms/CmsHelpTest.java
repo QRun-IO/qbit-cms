@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -50,6 +55,7 @@ class CmsHelpTest
       {
          assertThat(bundle.getId()).isEqualTo("qbit-cms");
          assertThat(bundle.getVersion()).isEqualTo(CmsQBitProducer.VERSION);
+         assertThat(CmsQBitProducer.VERSION).isNotBlank().isEqualTo(System.getProperty("qbit.artifactVersion"));
          assertThat(bundle.getLayer().name()).isEqualTo("QBIT");
       });
       HelpBundleAssertions.forInstance(qInstance)
