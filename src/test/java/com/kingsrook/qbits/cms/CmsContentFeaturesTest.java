@@ -535,11 +535,21 @@ class CmsContentFeaturesTest
     *******************************************************************************/
    private static boolean exists(RDBMSBackendMetaData backend, String catalogTable, String column, String name) throws Exception
    {
-      try(Connection connection = ConnectionManager.getConnection(backend); Statement statement = connection.createStatement();
-         ResultSet resultSet = statement.executeQuery("SELECT COUNT(*) FROM INFORMATION_SCHEMA." + catalogTable + " WHERE LOWER(" + column + ") = '" + name + "'"))
+      String sql = switch(catalogTable + "." + column)
       {
-         resultSet.next();
-         return (resultSet.getInt(1) > 0);
+         case "TABLES.TABLE_NAME" -> "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE LOWER(TABLE_NAME) = ?";
+         case "TABLE_CONSTRAINTS.CONSTRAINT_NAME" -> "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS WHERE LOWER(CONSTRAINT_NAME) = ?";
+         default -> throw (new IllegalArgumentException("Unsupported catalog lookup: " + catalogTable + "." + column));
+      };
+      try(Connection connection = ConnectionManager.getConnection(backend);
+         java.sql.PreparedStatement statement = connection.prepareStatement(sql))
+      {
+         statement.setString(1, name);
+         try(ResultSet resultSet = statement.executeQuery())
+         {
+            resultSet.next();
+            return (resultSet.getInt(1) > 0);
+         }
       }
    }
 
