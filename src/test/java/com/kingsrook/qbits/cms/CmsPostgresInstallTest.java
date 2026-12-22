@@ -162,13 +162,18 @@ class CmsPostgresInstallTest
    private static List<String> columns(Statement statement, String table) throws Exception
    {
       List<String> rs = new ArrayList<>();
-      try(ResultSet resultSet = statement.executeQuery("SELECT column_name, data_type, character_maximum_length, is_nullable FROM information_schema.columns "
-         + "WHERE table_name = '" + table + "' ORDER BY ordinal_position"))
+      try(java.sql.PreparedStatement ps = statement.getConnection().prepareStatement(
+         "SELECT column_name, data_type, character_maximum_length, is_nullable FROM information_schema.columns "
+         + "WHERE table_name = ? ORDER BY ordinal_position"))
       {
-         while(resultSet.next())
+         ps.setString(1, table);
+         try(ResultSet resultSet = ps.executeQuery())
          {
-            Object length = resultSet.getObject(3);
-            rs.add(resultSet.getString(1) + " " + resultSet.getString(2) + (length == null ? "" : "(" + length + ")") + " " + resultSet.getString(4));
+            while(resultSet.next())
+            {
+               Object length = resultSet.getObject(3);
+               rs.add(resultSet.getString(1) + " " + resultSet.getString(2) + (length == null ? "" : "(" + length + ")") + " " + resultSet.getString(4));
+            }
          }
       }
       return (rs);
